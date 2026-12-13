@@ -1,11 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Users, Trophy, ShoppingBag, User, Settings } from "lucide-react";
+import { Home, ShoppingBag, User, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { to: "/", label: "Home", icon: Home, exact: true },
-  { to: "/social", label: "Social", icon: Users },
-  { to: "/leagues", label: "Leagues", icon: Trophy },
   { to: "/shop", label: "Shop", icon: ShoppingBag },
   { to: "/profile", label: "Profile", icon: User },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -13,13 +11,15 @@ const TABS = [
 
 export default function AppShell({ children }) {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-lagoon/35 via-secondary to-sand/50 md:flex md:items-center md:justify-center md:py-6">
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background md:h-[880px] md:min-h-0 md:max-h-[92vh] md:w-[400px] md:rounded-[2.75rem] md:border-[6px] md:border-foreground/90 md:shadow-[0_30px_90px_-24px_rgba(8,110,130,0.45)]">
+    <div className="min-h-screen w-full bg-gradient-to-b from-secondary/60 via-background to-sand/40 md:flex md:justify-center">
+      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background md:h-screen md:max-w-[440px] md:border-x md:border-border/70 md:shadow-[0_0_80px_-40px_rgba(232,23,96,0.35)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-52 bg-gradient-to-b from-lagoon/30 via-sea/10 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-primary/10 via-lagoon/20 to-transparent"
         />
-        <div className="relative flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">{children}</div>
+        <div className="relative flex-1 touch-pan-y overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
+          {children}
+        </div>
         <TabBar />
       </div>
     </div>
@@ -31,9 +31,9 @@ function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="shrink-0 border-t border-border bg-card/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur"
+      className="shrink-0 border-t border-border/80 bg-card/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md"
     >
-      <div className="grid grid-cols-6 gap-0.5">
+      <div className="grid grid-cols-4 gap-1">
         {TABS.map((tab) => {
           const active = tab.exact ? pathname === "/" : pathname.startsWith(tab.to);
           const Icon = tab.icon;
@@ -46,11 +46,11 @@ function TabBar() {
             >
               <span
                 className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-2xl transition-colors duration-200",
+                  "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
                   active ? "bg-primary text-primary-foreground shadow-sm shadow-primary/40" : "text-muted-foreground",
                 )}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2.3} />
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
               </span>
               <span
                 className={cn(

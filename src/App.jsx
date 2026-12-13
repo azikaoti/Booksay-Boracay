@@ -32,18 +32,6 @@ const indexRoute = createRoute({
   component: () => <Home />,
 });
 
-const socialRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/social",
-  component: () => <ComingSoon title="Social" />,
-});
-
-const leaguesRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/leagues",
-  component: () => <ComingSoon title="Leagues" />,
-});
-
 const shopRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/shop",
@@ -64,8 +52,6 @@ const settingsRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  socialRoute,
-  leaguesRoute,
   shopRoute,
   profileRoute,
   settingsRoute,
