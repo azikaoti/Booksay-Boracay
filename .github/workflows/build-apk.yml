@@ -34,8 +34,12 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Assemble debug APK
+      - name: Configure Android SDK path and assemble debug APK
         run: |
+          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "Using Android SDK at: $SDK_PATH"
+          test -n "$SDK_PATH" && test -d "$SDK_PATH"
+          printf "sdk.dir=%s\n" "$SDK_PATH" > android/local.properties
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
