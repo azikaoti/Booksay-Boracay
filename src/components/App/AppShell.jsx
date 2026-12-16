@@ -47,7 +47,9 @@ function TabBar() {
               <span
                 className={cn(
                   "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
-                  active ? "bg-primary text-primary-foreground shadow-sm shadow-primary/40" : "text-muted-foreground",
+                  active
+                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/40"
+                    : "text-muted-foreground",
                 )}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
