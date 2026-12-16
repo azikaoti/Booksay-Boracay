@@ -1,4 +1,4 @@
-package com.example.app;
+package com.booksay.boracay;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

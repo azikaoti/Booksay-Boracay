@@ -1,5 +1,5 @@
 {
-  "appId": "com.example.app",
-  "appName": "booksay-boracay",
+  "appId": "com.booksay.boracay",
+  "appName": "Booksay Boracay",
   "webDir": "dist"
 }

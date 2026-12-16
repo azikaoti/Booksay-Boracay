@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">booksay-boracay</string>
-    <string name="title_activity_main">booksay-boracay</string>
-    <string name="package_name">com.example.app</string>
-    <string name="custom_url_scheme">com.example.app</string>
+    <string name="app_name">Booksay Boracay</string>
+    <string name="title_activity_main">Booksay Boracay</string>
+    <string name="package_name">com.booksay.boracay</string>
+    <string name="custom_url_scheme">com.booksay.boracay</string>
 </resources>
