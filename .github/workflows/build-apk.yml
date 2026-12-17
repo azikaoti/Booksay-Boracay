@@ -16,7 +16,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 20
           cache: 'npm'
 
       - name: Set up Java
@@ -25,22 +25,39 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
       - name: Install dependencies and build web app
         run: |
           npm ci
           npm run build
           npx cap sync android
 
-      - name: Configure SDK and assemble debug APK
+      - name: Configure preinstalled SDK, accept licenses, and build APK
         run: |
-          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          echo "SDK_PATH=$SDK_PATH"
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Using preinstalled Android SDK at: $SDK_PATH"
+          test -d "$SDK_PATH"
           printf "sdk.dir=%s\n" "$SDK_PATH" > android/local.properties
+
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_PATH/cmdline-tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_PATH/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_PATH" --licenses > /dev/null || true
+          fi
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -48,5 +65,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: booksay-boracay-debug-apk
+          name: prototype-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
