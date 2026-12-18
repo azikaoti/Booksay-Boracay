@@ -28,7 +28,6 @@ import {
 } from "@/data/progressStore";
 import { cn } from "@/lib/utils";
 
-
 function compressPhotoFile(file, maxSize = 256) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -158,7 +157,6 @@ export default function Profile() {
                 className="sb-press grid h-9 w-9 place-items-center rounded-full border border-border bg-card"
               >
                 <Pencil className="h-3.5 w-3.5" />
-      <div className="px-5 pt-4"><StudentSignInCard onSessionChange={() => setPlayerState(loadPlayerState())} /></div>
               </button>
             </DialogTrigger>
             <DialogContent className="max-w-[340px] rounded-[28px]">
@@ -234,6 +232,10 @@ export default function Profile() {
       />
 
       <div className="px-5 pt-5 sb-stagger">
+        <div className="mb-4">
+          <StudentSignInCard onSessionChange={() => setPlayerState(loadPlayerState())} />
+        </div>
+
         <div className="rounded-[28px] border border-border bg-card p-5 text-center">
           <div className="mx-auto grid h-20 w-20 place-items-center rounded-[28px] bg-secondary text-primary ring-1 ring-border">
             <Glyph value={profile.avatar} className="h-9 w-9" />
