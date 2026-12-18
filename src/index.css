@@ -220,3 +220,18 @@
 .app-main-scroll {
   padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Portrait-only frame even during npm run dev */
+.portrait-app-frame {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  .portrait-app-frame {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+}
