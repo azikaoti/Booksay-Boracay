@@ -38,6 +38,32 @@ function LocalCelebration({ show, title, subtitle, onClose }) {
   );
 }
 
+
+function useBackgroundSafeCountdown(remainingSec, setRemainingSec, running) {
+  const endAtRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!running) {
+      endAtRef.current = null;
+      return;
+    }
+    endAtRef.current = Date.now() + remainingSec * 1000;
+    const sync = () => {
+      if (!endAtRef.current) return;
+      const left = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+      setRemainingSec(left);
+    };
+    const onVis = () => sync();
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", onVis);
+    const id = setInterval(sync, 500);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", onVis);
+      clearInterval(id);
+    };
+  }, [running, setRemainingSec]);
+}
+
 export default function Focus() {
   const [focusMinutes, setFocusMinutes] = useState(24);
   const [streak] = useState(3);
