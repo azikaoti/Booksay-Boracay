@@ -23,6 +23,7 @@ import {
   loadPlayerState,
   subscribePlayerState,
   updateProfileInfo,
+  simulateNextDayStreak,
 } from "@/data/progressStore";
 import { cn } from "@/lib/utils";
 
@@ -252,9 +253,9 @@ export default function Profile() {
           {[
             { label: "Cards mastered", value: profile.cards_mastered || 0 },
             { label: "Focus minutes", value: profile.focus_minutes || 0 },
-            { label: "Best streak", value: `${profile.best_streak || 0}d` },
+            { label: "Best streak", value: `${profile.best_streak || 0}d`, onClick: () => { const next = simulateNextDayStreak(); setPlayerState(next); toast.success(`Streak advanced to ${next.profile.streak}d`); } },
           ].map((s) => (
-            <div key={s.label} className="rounded-[18px] bg-secondary/60 p-2.5 text-center">
+            <div key={s.label} onClick={s.onClick} role={s.onClick ? "button" : undefined} className={cn("rounded-[18px] bg-secondary/60 p-2.5 text-center", s.onClick && "sb-press cursor-pointer")}>
               <p className="text-[13px] font-bold">{s.value}</p>
               <p className="text-[8.5px] uppercase tracking-wide text-muted-foreground">{s.label}</p>
             </div>

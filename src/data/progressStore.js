@@ -370,6 +370,25 @@ export function recordPracticeResult(topicId, percent, meta = {}) {
   return next;
 }
 
+
+export function simulateNextDayStreak() {
+  const current = loadPlayerState();
+  const baseDate = current.profile.last_active_date
+    ? new Date(`${current.profile.last_active_date}T12:00:00`)
+    : new Date();
+  baseDate.setDate(baseDate.getDate() + 1);
+  const streakUpdate = computeNextStreak(current.profile, baseDate);
+  return savePlayerState({
+    ...current,
+    profile: {
+      ...current.profile,
+      streak: streakUpdate.streak,
+      best_streak: streakUpdate.best_streak,
+      last_active_date: streakUpdate.last_active_date,
+    },
+  });
+}
+
 export function subscribePracticeTopics(listener) {
   if (typeof window === "undefined") return () => {};
   const onChange = () => listener(loadPracticeTopics());

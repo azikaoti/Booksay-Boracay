@@ -16,6 +16,7 @@ import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
 import { cn } from "@/lib/utils";
 import { DEFAULT_FOLDERS, saveFlashcardsToLessonFolder } from "@/data/decksStore";
+import { awardProgress } from "@/data/progressStore";
 
 const NOTE_PROMPTS = [
   "Explain it like I am 5",
@@ -165,12 +166,25 @@ export default function TopicPage() {
     const percent = Math.round((safeCorrect / safeTotal) * 100);
     const passed = percent >= 60;
     const xpEarned = passed ? 25 : 10;
+    const updated = awardProgress({
+      xpEarned,
+      questId: passed ? "d1" : null,
+      attempt: {
+        id: `att-${Date.now()}`,
+        quiz_title: module.title,
+        percent,
+        correct: safeCorrect,
+        total: safeTotal,
+        xp_earned: xpEarned,
+        created_date: new Date().toISOString(),
+      },
+    });
     setResult({
       percent,
       correct: safeCorrect,
       total: safeTotal,
       xp_earned: xpEarned,
-      streak: 3,
+      streak: updated.profile.streak,
       passed,
     });
     setQuizMode(false);

@@ -3,6 +3,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
+import { awardProgress } from "@/data/progressStore";
 
 const PASSAGES = [
   {
@@ -94,12 +95,25 @@ export default function PassagePage() {
     const passed = percent >= 60;
     const xpEarned = passed ? 20 : 10;
 
+    const updated = awardProgress({
+      xpEarned,
+      questId: passed ? "d1" : null,
+      attempt: {
+        id: `att-${Date.now()}`,
+        quiz_title: passage.title,
+        percent,
+        correct: safeCorrect,
+        total: safeTotal,
+        xp_earned: xpEarned,
+        created_date: new Date().toISOString(),
+      },
+    });
     setResult({
       percent,
       correct: safeCorrect,
       total: safeTotal,
       xp_earned: xpEarned,
-      streak: 3,
+      streak: updated.profile.streak,
       passed,
     });
     setStarted(false);
