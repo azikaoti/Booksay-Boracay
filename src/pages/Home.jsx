@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -17,6 +17,7 @@ import Kubo from "@/components/Kubo";
 import BeachScenery from "@/components/BeachScenery";
 import Glyph from "@/components/Glyph";
 import { useSessionTimer } from "@/context/SessionTimerContext";
+import { loadPlayerState, subscribePlayerState } from "@/data/progressStore";
 
 const formatClock = (totalSeconds) => {
   const s = Math.max(0, Number(totalSeconds) || 0);
@@ -34,35 +35,27 @@ const TILES = [
   { to: "/reading", icon: BookOpen, label: "Reading", sub: "Passages", chip: "bg-sea/15 text-sea" },
 ];
 
-const INITIAL_DASHBOARD = {
-  profile: {
-    display_name: "Boracay Learner",
-    avatar: "🌴",
-    streak: 3,
-    xp: 180,
-  },
-  level: 2,
-  xpToNext: 20,
-  levelPct: 80,
-  quests: [
-    { id: "q1", title: "Finish 1 lesson", progress: 1, target: 1, xp_reward: 25 },
-    { id: "q2", title: "Master 5 flashcards", progress: 3, target: 5, xp_reward: 20 },
-    { id: "q3", title: "Play a word game", progress: 0, target: 1, xp_reward: 15 },
-  ],
-  recent: [
-    { kind: "lesson", label: "White Beach Greetings", sub: "Starter · Completed", to: "/learn/1/1/topic-1" },
-    { kind: "quiz", label: "Market & Boat Phrases", sub: "85% accuracy", to: "/practice/topic-1" },
-  ],
-};
-
 export default function Home() {
-  const [data] = useState(INITIAL_DASHBOARD);
+  const [playerState, setPlayerState] = useState(() => loadPlayerState());
   const { elapsedSeconds } = useSessionTimer();
 
-  if (!data) return <HomeSkeleton />;
+  useEffect(() => {
+    setPlayerState(loadPlayerState());
+    return subscribePlayerState(setPlayerState);
+  }, []);
 
-  const profile = data.profile;
-  const quests = data.quests.slice(0, 3);
+  const profile = playerState.profile;
+  const xp = profile.xp || 0;
+  const level = Math.floor(xp / 100) + 1;
+  const levelPct = xp % 100;
+  const xpToNext = 100 - levelPct;
+  const quests = (playerState.quests || []).filter((q) => q.period === "daily").slice(0, 3);
+  const recent = (playerState.attempts || []).slice(0, 3).map((a) => ({
+    kind: "quiz",
+    label: a.quiz_title,
+    sub: `${a.percent}% accuracy · +${a.xp_earned} XP`,
+    to: "/practice",
+  }));
 
   return (
     <div className="sb-rise px-5 pb-6 pt-6">
@@ -93,7 +86,7 @@ export default function Home() {
               <Flame className="h-3.5 w-3.5" /> {profile.streak || 0} day streak
             </span>
             <span className="flex items-center gap-1 rounded-full bg-primary-foreground/20 px-2.5 py-1 text-[11px] font-bold">
-              <Sparkles className="h-3.5 w-3.5" /> {profile.xp || 0} XP
+              <Sparkles className="h-3.5 w-3.5" /> {xp} XP
             </span>
           </div>
           <p className="mt-3 max-w-[62%] text-[13px] font-medium leading-snug text-primary-foreground/90">
@@ -103,11 +96,11 @@ export default function Home() {
           </p>
           <div className="mt-4 max-w-[62%]">
             <div className="flex items-baseline justify-between text-[11px] font-semibold text-primary-foreground/85">
-              <span>Level {data.level}</span>
-              <span>{data.xpToNext} XP to go</span>
+              <span>Level {level}</span>
+              <span>{xpToNext} XP to go</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-primary-foreground/25">
-              <div className="h-full rounded-full bg-primary-foreground" style={{ width: `${data.levelPct}%` }} />
+              <div className="h-full rounded-full bg-primary-foreground transition-all duration-300" style={{ width: `${levelPct}%` }} />
             </div>
           </div>
         </div>
@@ -186,7 +179,7 @@ export default function Home() {
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
                     {Math.min(q.progress || 0, q.target)}/{q.target}
@@ -201,7 +194,7 @@ export default function Home() {
       <section className="mt-7">
         <h2 className="text-[15px] font-bold">Recent activity</h2>
         <div className="mt-3 space-y-2">
-          {data.recent.length === 0 ? (
+          {recent.length === 0 ? (
             <Link
               to="/learn"
               className="block rounded-[20px] border border-dashed border-border bg-card/60 p-3.5 text-[12px] text-muted-foreground"
@@ -209,7 +202,7 @@ export default function Home() {
               Nothing yet — open a lesson and it will show up here.
             </Link>
           ) : (
-            data.recent.map((item, i) => (
+            recent.map((item, i) => (
               <Link
                 key={i}
                 to={item.to}
@@ -228,26 +221,6 @@ export default function Home() {
           )}
         </div>
       </section>
-    </div>
-  );
-}
-
-function HomeSkeleton() {
-  return (
-    <div className="px-5 pt-6">
-      <div className="flex items-center gap-3">
-        <div className="h-12 w-12 animate-pulse rounded-2xl bg-muted" />
-        <div className="space-y-2">
-          <div className="h-2.5 w-20 animate-pulse rounded-full bg-muted" />
-          <div className="h-4 w-28 animate-pulse rounded-full bg-muted" />
-        </div>
-      </div>
-      <div className="mt-5 h-[168px] animate-pulse rounded-[28px] bg-muted" />
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-[92px] animate-pulse rounded-[24px] bg-muted" />
-        ))}
-      </div>
     </div>
   );
 }

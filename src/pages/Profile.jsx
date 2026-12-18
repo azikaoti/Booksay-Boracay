@@ -37,13 +37,13 @@ const prettyDate = (value) => {
 };
 
 const BADGES = [
-  { key: "spark", label: "First Flame", icon: Flame, test: (p) => (p.streak || 0) >= 1 },
-  { key: "week", label: "Week Warrior", icon: CalendarDays, test: (p) => (p.best_streak || 0) >= 7 },
-  { key: "month", label: "Unstoppable", icon: Mountain, test: (p) => (p.best_streak || 0) >= 30 },
-  { key: "quiz", label: "Quiz Whiz", icon: Target, test: (p) => (p.quizzes_taken || 0) >= 10 },
-  { key: "cards", label: "Card Shark", icon: Layers, test: (p) => (p.cards_mastered || 0) >= 25 },
-  { key: "xp", label: "Rising Star", icon: Star, test: (p) => (p.xp || 0) >= 500 },
-  { key: "scholar", label: "Scholar", icon: GraduationCap, test: (p) => (p.xp || 0) >= 2000 },
+  { key: "spark", label: "First Flame", icon: Flame, current: (p) => p.streak || 0, target: 1, test: (p) => (p.streak || 0) >= 1 },
+  { key: "week", label: "Week Warrior", icon: CalendarDays, current: (p) => p.best_streak || 0, target: 7, test: (p) => (p.best_streak || 0) >= 7 },
+  { key: "month", label: "Unstoppable", icon: Mountain, current: (p) => p.best_streak || 0, target: 30, test: (p) => (p.best_streak || 0) >= 30 },
+  { key: "quiz", label: "Quiz Whiz", icon: Target, current: (p) => p.quizzes_taken || 0, target: 10, test: (p) => (p.quizzes_taken || 0) >= 10 },
+  { key: "cards", label: "Card Shark", icon: Layers, current: (p) => p.cards_mastered || 0, target: 25, test: (p) => (p.cards_mastered || 0) >= 25 },
+  { key: "xp", label: "Rising Star", icon: Star, current: (p) => p.xp || 0, target: 500, test: (p) => (p.xp || 0) >= 500 },
+  { key: "scholar", label: "Scholar", icon: GraduationCap, current: (p) => p.xp || 0, target: 2000, test: (p) => (p.xp || 0) >= 2000 },
 ];
 
 function countMasteredCards() {
@@ -73,6 +73,7 @@ export default function Profile() {
   const profile = {
     ...playerState.profile,
     cards_mastered: Math.max(playerState.profile.cards_mastered || 0, masteredCards),
+    quizzes_taken: Math.max(playerState.profile.quizzes_taken || 0, (playerState.attempts || []).length),
   };
   const attempts = playerState.attempts || [];
 
@@ -207,17 +208,21 @@ export default function Profile() {
         <h2 className="mt-6 text-[13px] font-bold">Badges</h2>
         <div className="mt-2 grid grid-cols-4 gap-2">
           {BADGES.map((badge) => {
+            const cur = Math.min(badge.target, badge.current(profile));
             const earned = badge.test(profile);
             return (
               <div
                 key={badge.key}
                 className={cn(
-                  "rounded-[18px] border p-2 text-center",
+                  "rounded-[18px] border p-2 text-center transition-colors",
                   earned ? "border-primary/40 bg-primary/5" : "border-dashed border-border bg-card/50 opacity-60",
                 )}
               >
                 <badge.icon className={cn("mx-auto h-4 w-4", earned ? "text-primary" : "text-muted-foreground")} />
                 <p className="mt-0.5 text-[8.5px] font-bold leading-tight">{badge.label}</p>
+                <p className="mt-0.5 text-[8px] font-semibold tabular-nums text-muted-foreground">
+                  {cur}/{badge.target}
+                </p>
               </div>
             );
           })}
