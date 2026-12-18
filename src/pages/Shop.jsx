@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -55,21 +55,23 @@ const SAMPLE_SHOP_ITEMS = [
   },
 ];
 
-
 const SHOP_STORAGE_KEY = "booksay_boracay_shop_state_v1";
+const DEFAULT_SHOP_STATE = { xp: 180, owned: ["avatar-paraw"] };
+
 function loadShopState() {
   try {
     const raw = window.localStorage.getItem(SHOP_STORAGE_KEY);
-    if (!raw) return { xp: 180, owned: ["paraw-sailor"] };
+    if (!raw) return DEFAULT_SHOP_STATE;
     const parsed = JSON.parse(raw);
     return {
-      xp: typeof parsed.xp === "number" ? parsed.xp : 180,
-      owned: Array.isArray(parsed.owned) ? parsed.owned : ["paraw-sailor"],
+      xp: typeof parsed.xp === "number" ? parsed.xp : DEFAULT_SHOP_STATE.xp,
+      owned: Array.isArray(parsed.owned) ? parsed.owned : DEFAULT_SHOP_STATE.owned,
     };
   } catch {
-    return { xp: 180, owned: ["paraw-sailor"] };
+    return DEFAULT_SHOP_STATE;
   }
 }
+
 function saveShopState(state) {
   try {
     window.localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(state));
@@ -80,12 +82,12 @@ function saveShopState(state) {
 export default function Shop() {
   const [busy, setBusy] = useState(null);
   const [shopState, setShopState] = useState(loadShopState);
-  const xp = shopState.xp;
-  const owned = shopState.owned;
-  useEffect(() => { saveShopState(shopState); }, [shopState]);
-  const setXp = (valOrFn) => setShopState((prev) => ({ ...prev, xp: typeof valOrFn === "function" ? valOrFn(prev.xp) : valOrFn }));
-  const [owned, setOwned] = useState(["avatar-paraw"]);
+  const { xp, owned } = shopState;
   const list = SAMPLE_SHOP_ITEMS;
+
+  useEffect(() => {
+    saveShopState(shopState);
+  }, [shopState]);
 
   const buy = async (item) => {
     setBusy(item.id);
@@ -96,8 +98,11 @@ export default function Shop() {
       } else if (xp < item.price) {
         toast.error("Not enough XP yet — go earn some.");
       } else {
-        setXp((prev) => prev - item.price);
-        setOwned((prev) => [...prev, item.id]);
+        setShopState((prev) => ({
+          ...prev,
+          xp: prev.xp - item.price,
+          owned: [...prev.owned, item.id],
+        }));
         toast.success(`Unlocked ${item.name}`);
       }
     } catch {
