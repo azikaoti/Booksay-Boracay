@@ -214,13 +214,13 @@
   right: 0;
   bottom: 0;
   z-index: 40;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-top: 6px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
 }
 
 .app-main-scroll {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(6.25rem + max(14px, env(safe-area-inset-bottom, 0px)));
 }
-
 /* Portrait-only frame even during npm run dev */
 .portrait-app-frame {
   width: 100%;
