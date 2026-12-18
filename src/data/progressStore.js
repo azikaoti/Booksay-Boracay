@@ -531,3 +531,49 @@ export function signOutStudent() {
     } catch {}
   }
 }
+
+
+export function isBrowserOnline() {
+  if (typeof navigator === "undefined") return true;
+  return Boolean(navigator.onLine);
+}
+
+export function exportProgressBundle() {
+  if (typeof window === "undefined") return null;
+  try {
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      player: window.localStorage.getItem(PLAYER_KEY),
+      practice: window.localStorage.getItem(PRACTICE_KEY),
+      shop: window.localStorage.getItem(SHOP_KEY),
+      lessons: window.localStorage.getItem(LESSONS_KEY),
+      student: typeof loadStudentSession === "function" ? loadStudentSession() : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function importProgressBundle(bundle) {
+  if (typeof window === "undefined" || !bundle || typeof bundle !== "object") return false;
+  try {
+    if (typeof bundle.player === "string") {
+      window.localStorage.setItem(PLAYER_KEY, bundle.player);
+    }
+    if (typeof bundle.practice === "string") {
+      window.localStorage.setItem(PRACTICE_KEY, bundle.practice);
+    }
+    if (typeof bundle.shop === "string") {
+      window.localStorage.setItem(SHOP_KEY, bundle.shop);
+    }
+    if (typeof bundle.lessons === "string") {
+      window.localStorage.setItem(LESSONS_KEY, bundle.lessons);
+    }
+    window.dispatchEvent(new Event(UPDATE_EVENT));
+    window.dispatchEvent(new Event("booksay-shop-updated"));
+    return true;
+  } catch {
+    return false;
+  }
+}
