@@ -56,7 +56,8 @@ export default function Reading() {
             {passages.map((p) => (
               <Link
                 key={p.id}
-                to="/"
+                to="/reading/$passageId"
+                params={{ passageId: p.id }}
                 className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
@@ -82,7 +83,7 @@ export default function Reading() {
         )}
 
         <Link
-          to="/"
+          to="/games/reading"
           className="sb-press mt-4 flex items-center gap-2 rounded-[22px] border border-dashed border-primary/40 bg-primary/5 p-3.5"
         >
           <BookOpen className="h-4 w-4 text-primary" />
