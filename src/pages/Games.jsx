@@ -73,7 +73,7 @@ export default function Games() {
           {GAMES.map((game) => (
             <Link
               key={game.to}
-              to="/"
+              to={game.to}
               className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
             >
               <span
