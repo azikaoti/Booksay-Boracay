@@ -66,7 +66,12 @@ export default function Home() {
           </div>
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Welcome back</p>
-            <h1 className="text-xl font-bold leading-tight">{profile.display_name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold leading-tight">{profile.display_name}</h1>
+              <span className="sb-baybayin rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-primary">
+                ᜊᜓᜇᜃᜌ᜔
+              </span>
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5">
@@ -75,7 +80,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-primary via-primary to-coral p-5 text-primary-foreground shadow-lg shadow-primary/30">
+      <section className="relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#ff1e7a] via-[#e91e63] to-[#ff6b8b] p-5 text-primary-foreground shadow-lg shadow-primary/30">
         <BeachScenery />
         <div className="absolute -right-5 -top-7 opacity-30">
           <Kubo size={132} bob={false} />
@@ -118,7 +123,10 @@ export default function Home() {
             Start here
           </span>
         </div>
-        <p className="mt-3.5 text-xl font-bold leading-tight">Lessons</p>
+        <div className="mt-3.5 flex items-baseline justify-between gap-2">
+          <p className="text-xl font-bold leading-tight">Lessons</p>
+          <span className="sb-baybayin text-xs font-semibold text-primary/75">ᜀᜇᜎ᜔</span>
+        </div>
         <p className="mt-0.5 text-[12px] text-muted-foreground">
           Grade by grade, term by term — your main study path
         </p>

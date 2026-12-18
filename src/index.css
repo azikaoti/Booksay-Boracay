@@ -235,3 +235,35 @@
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
   }
 }
+
+
+/* Hot Pink + Coastal Philippines Theme */
+:root {
+  --background: 345 100% 98%;
+  --foreground: 336 45% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 336 45% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 336 45% 15%;
+  --primary: 334 92% 54%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 342 100% 93%;
+  --secondary-foreground: 334 80% 34%;
+  --muted: 344 55% 94%;
+  --muted-foreground: 335 20% 42%;
+  --accent: 322 88% 58%;
+  --accent-foreground: 0 0% 100%;
+  --coral: 346 92% 62%;
+  --sun: 38 98% 62%;
+  --sea: 186 78% 44%;
+  --palm: 156 58% 38%;
+  --foam: 342 100% 96%;
+  --border: 338 55% 88%;
+  --input: 338 55% 88%;
+  --ring: 334 92% 54%;
+}
+
+.sb-baybayin {
+  font-family: "Noto Sans Tagalog", "Segoe UI Symbol", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
