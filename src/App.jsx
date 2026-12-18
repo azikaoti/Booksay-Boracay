@@ -6,6 +6,7 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { SessionTimerProvider } from "@/context/SessionTimerContext";
 import AppShell from "@/components/AppShell";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import Home from "@/pages/Home";
@@ -228,7 +229,9 @@ const router = createRouter({ routeTree });
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionTimerProvider>
+        <RouterProvider router={router} />
+      </SessionTimerProvider>
     </QueryClientProvider>
   );
 }

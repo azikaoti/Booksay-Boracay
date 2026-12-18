@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -16,6 +16,7 @@ import {
 import Kubo from "@/components/Kubo";
 import BeachScenery from "@/components/BeachScenery";
 import Glyph from "@/components/Glyph";
+import { useSessionTimer } from "@/context/SessionTimerContext";
 
 const formatClock = (totalSeconds) => {
   const s = Math.max(0, Number(totalSeconds) || 0);
@@ -56,12 +57,7 @@ const INITIAL_DASHBOARD = {
 
 export default function Home() {
   const [data] = useState(INITIAL_DASHBOARD);
-  const [seconds, setSeconds] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const { elapsedSeconds } = useSessionTimer();
 
   if (!data) return <HomeSkeleton />;
 
@@ -82,7 +78,7 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5">
           <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-[11px] font-semibold tabular-nums text-foreground">{formatClock(seconds)}</span>
+          <span className="text-[11px] font-semibold tabular-nums text-foreground">{formatClock(elapsedSeconds)}</span>
         </div>
       </header>
 
