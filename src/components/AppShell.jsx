@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, ShoppingBag, User, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -26,11 +27,29 @@ export default function AppShell({ children }) {
   );
 }
 
+function useKeyboardOpen() {
+  const [kbOpen, setKbOpen] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const check = () => setKbOpen(vv.height < window.innerHeight * 0.78);
+    vv.addEventListener("resize", check);
+    window.addEventListener("resize", check);
+    return () => {
+      vv.removeEventListener("resize", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+  return kbOpen;
+}
+
 function TabBar() {
+  const kbOpen = useKeyboardOpen();
   const { pathname } = useLocation();
   return (
     <nav
       aria-label="Main"
+      hidden={kbOpen}
       className="shrink-0 border-t border-border/80 bg-card/95 px-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md"
     >
       <div className="grid grid-cols-4 gap-1">
