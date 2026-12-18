@@ -11,6 +11,9 @@ import {
   PartyPopper,
   RotateCcw,
   FolderOpen,
+  Film,
+  Play,
+  Link2,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
@@ -150,8 +153,98 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
+
+function getVideosStorageKey(module) {
+  return `booksay_boracay_topic_videos_${module?.id || module?.title || "default"}`;
+}
+
+function getEmbedUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return null;
+  const ytMatch = raw.match(/(?:youtube.com/watch?v=|youtu.be/|youtube.com/shorts/)([A-Za-z0-9_-]{6,})/);
+  if (ytMatch) {
+    return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  }
+  return null;
+}
+
+function isDirectVideoFile(url) {
+  const raw = String(url || "").trim().toLowerCase();
+  return /.(mp4|webm|ogg)(?.*)?$/.test(raw) || raw.startsWith("blob:");
+}
+
+function downloadVideoOrGuide(video, moduleTitle) {
+  const targetUrl = String(video?.url || "").trim();
+  if (!targetUrl) return;
+
+  if (isDirectVideoFile(targetUrl)) {
+    const a = document.createElement("a");
+    a.href = targetUrl;
+    a.download = `${(video.title || moduleTitle || "lesson-video").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.mp4`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast.success("Downloading lesson video");
+    return;
+  }
+
+  const lines = [
+    `${moduleTitle || "Lesson"} — Video Study Link`,
+    `Title: ${video.title || "Learning Video"}`,
+    `URL: ${targetUrl}`,
+    "",
+    "Open the URL above in your browser or YouTube app to watch offline/later.",
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${(video.title || moduleTitle || "lesson-video").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-link.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast.success("Downloaded video link sheet");
+}
+
 export default function TopicPage() {
   const [deckFolder, setDeckFolder] = useState(DEFAULT_FOLDERS[0]);
+  const videoStorageKey = getVideosStorageKey(SAMPLE_DATA.module);
+  const [videos, setVideos] = useState(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(videoStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [activeVideoId, setActiveVideoId] = useState(null);
+  const [videoTitle, setVideoTitle] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(videoStorageKey, JSON.stringify(videos));
+    } catch {}
+  }, [videos, videoStorageKey]);
+
+  const handleAddVideo = (e) => {
+    e.preventDefault();
+    const cleanUrl = videoUrl.trim();
+    if (!cleanUrl) return;
+    const item = {
+      id: `vid-${Date.now()}`,
+      title: videoTitle.trim() || "Lesson Learning Video",
+      url: cleanUrl,
+    };
+    setVideos((prev) => [item, ...prev]);
+    setActiveVideoId(item.id);
+    setVideoTitle("");
+    setVideoUrl("");
+    toast.success("Video added to lesson");
+  };
   const data = SAMPLE_DATA;
   const module = data.module;
 
@@ -263,6 +356,116 @@ export default function TopicPage() {
                 </p>
               </article>
             ))}
+
+            
+            <div className="rounded-[24px] border border-border bg-card p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold">
+                  <Film className="h-4 w-4 text-primary" /> Learning videos
+                </h2>
+                <span className="text-[10.5px] font-semibold text-muted-foreground">
+                  {videos.length} {videos.length === 1 ? "video" : "videos"}
+                </span>
+              </div>
+
+              <form onSubmit={handleAddVideo} className="space-y-2 rounded-2xl bg-secondary/50 p-3">
+                <p className="text-[11px] font-bold text-foreground">Add a video link (MP4, WebM, or YouTube)</p>
+                <input
+                  type="text"
+                  value={videoTitle}
+                  onChange={(e) => setVideoTitle(e.target.value)}
+                  placeholder="Video title (optional)"
+                  className="h-8 w-full rounded-xl border border-border bg-background px-2.5 text-[11.5px] outline-none"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://... (video link)"
+                    className="h-8 min-w-0 flex-1 rounded-xl border border-border bg-background px-2.5 text-[11.5px] outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!videoUrl.trim()}
+                    className="sb-press shrink-0 rounded-xl bg-primary px-3 text-[11px] font-bold text-primary-foreground disabled:opacity-40"
+                  >
+                    Add
+                  </button>
+                </div>
+              </form>
+
+              {videos.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-border p-3 text-center text-[11.5px] text-muted-foreground">
+                  No videos linked to this lesson yet. Paste a link above to watch or save it.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {videos.map((vid) => {
+                    const isOpen = activeVideoId === vid.id;
+                    const embedSrc = getEmbedUrl(vid.url);
+                    const directFile = isDirectVideoFile(vid.url);
+                    return (
+                      <div key={vid.id} className="rounded-2xl border border-border bg-background/70 p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[12px] font-bold">{vid.title}</p>
+                            <p className="truncate text-[10.5px] text-muted-foreground">{vid.url}</p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setActiveVideoId(isOpen ? null : vid.id)}
+                              className="sb-press inline-flex items-center gap-1 rounded-xl bg-primary px-2.5 py-1.5 text-[10.5px] font-bold text-primary-foreground"
+                            >
+                              <Play className="h-3 w-3" /> {isOpen ? "Hide" : "Watch"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => downloadVideoOrGuide(vid, module.title)}
+                              className="sb-press inline-flex items-center gap-1 rounded-xl bg-secondary px-2.5 py-1.5 text-[10.5px] font-bold text-secondary-foreground"
+                              title="Download video or link sheet"
+                            >
+                              <Download className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {isOpen ? (
+                          <div className="overflow-hidden rounded-xl border border-border bg-black">
+                            {embedSrc ? (
+                              <iframe
+                                src={embedSrc}
+                                title={vid.title}
+                                className="aspect-video w-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                              />
+                            ) : directFile ? (
+                              <video src={vid.url} controls className="aspect-video w-full" />
+                            ) : (
+                              <div className="bg-card p-3 text-center space-y-2">
+                                <p className="text-[11px] text-muted-foreground">
+                                  This link opens directly in an external player or browser.
+                                </p>
+                                <a
+                                  href={vid.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground"
+                                >
+                                  <Link2 className="h-3.5 w-3.5" /> Open video link
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
