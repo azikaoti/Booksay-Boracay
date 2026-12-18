@@ -1,132 +1,100 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { Check, ChevronRight, Lock } from "lucide-react";
+import { Link, useParams } from "@tanstack/react-router";
+import { BookOpen, CheckCircle2, ChevronRight, Lock } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import EmptyState from "@/components/EmptyState";
+import { cn } from "@/lib/utils";
 
-const INITIAL_DATA = {
-  grade: 1,
-  term: 1,
-  completed: 1,
-  topics: [
+const TOPICS_BY_TERM = {
+  "1-1": [
     {
       id: "topic-1",
-      order: 1,
       title: "White Beach Greetings",
       subject: "Aklanon & English",
       minutes: 6,
       emoji: "🌊",
-      status: "completed",
       locked: false,
+      status: "in_progress",
+      quiz_percent: 0,
     },
     {
       id: "topic-2",
-      order: 2,
       title: "Paraw & Island Directions",
       subject: "Aklanon & English",
-      minutes: 8,
-      emoji: "⛵",
-      status: "in_progress",
-      locked: false,
-    },
-    {
-      id: "topic-3",
-      order: 3,
-      title: "Market & Boat Phrases",
-      subject: "Everyday Conversation",
       minutes: 7,
-      emoji: "🌴",
+      emoji: "⛵",
+      locked: false,
       status: "not_started",
-      locked: true,
+      quiz_percent: 0,
     },
   ],
 };
 
 export default function TopicList() {
-  const [data] = useState(INITIAL_DATA);
-  const grade = data.grade;
-  const term = data.term;
-  const topics = data.topics || [];
+  const params = useParams({ strict: false });
+  const grade = String(params?.grade || "1");
+  const term = String(params?.term || "1");
+  const key = `${grade}-${term}`;
+  const topics = TOPICS_BY_TERM[key] || TOPICS_BY_TERM["1-1"];
 
   return (
-    <div className="pb-8">
+    <div className="sb-rise pb-8">
       <PageHeader
         title={`Grade ${grade} · Term ${term}`}
-        subtitle={`${data.completed} of ${topics.length} lessons finished`}
-        back="/"
+        subtitle="Pick a lesson to read, watch, and practice"
+        back="/learn"
       />
 
       <div className="px-5 pt-5">
-        {topics.length === 0 ? (
-          <EmptyState
-            kubo
-            title="No lessons in this term yet"
-            body="Your teacher has not published lessons for this term."
-          />
-        ) : (
-          <ol className="relative space-y-2.5 sb-stagger">
-            {topics.map((t) => {
-              const body = (
-                <div
-                  className={`flex items-center gap-3 rounded-[24px] border p-3.5 ${
-                    t.locked
-                      ? "border-dashed border-border bg-card/50"
-                      : "border-border bg-card shadow-sm"
-                  }`}
-                >
-                  <div
-                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg ${
-                      t.status === "completed"
-                        ? "bg-primary/12"
-                        : t.locked
-                          ? "bg-muted"
-                          : "bg-secondary"
-                    }`}
-                  >
-                    {t.status === "completed" ? (
-                      <Check className="h-4 w-4 text-primary" />
-                    ) : t.locked ? (
-                      <Lock className="h-4 w-4 text-muted-foreground" />
-                    ) : (
-                      t.emoji
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                        Lesson {t.order}
-                      </span>
-                      {t.status === "in_progress" ? (
-                        <span className="rounded-full bg-sun/30 px-1.5 text-[9px] font-bold">
-                          in progress
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="truncate text-[13.5px] font-semibold">{t.title}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {t.locked ? "Finish the lesson before this one" : `${t.subject} · ${t.minutes} min`}
-                    </p>
-                  </div>
-                  {!t.locked ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" /> : null}
+        <ol className="relative space-y-2.5 sb-stagger">
+          {topics.map((t, index) => {
+            const isDone = t.status === "completed";
+            const body = (
+              <div
+                className={cn(
+                  "flex items-center gap-3 rounded-[24px] border p-3.5 transition-colors",
+                  t.locked
+                    ? "border-dashed border-border bg-card/50 opacity-65"
+                    : "border-border bg-card shadow-sm",
+                )}
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg">
+                  {t.emoji || <BookOpen className="h-5 w-5 text-primary" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Lesson {index + 1}
+                  </p>
+                  <p className="truncate text-[13.5px] font-bold">{t.title}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {t.locked ? "Finish the lesson before this one" : `${t.subject} · ${t.minutes} min`}
+                  </p>
                 </div>
-              );
+                {t.locked ? (
+                  <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
+                ) : isDone ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                )}
+              </div>
+            );
 
-              if (t.locked) return <li key={t.id}>{body}</li>;
+            if (t.locked) {
+              return <li key={t.id}>{body}</li>;
+            }
 
-              return (
-                <li key={t.id}>
-                  <Link to="/" className="sb-press block">
-                    {body}
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-
-        <p className="mt-5 rounded-2xl bg-secondary/60 p-3 text-[11px] leading-relaxed text-secondary-foreground">
-          Lessons unlock one at a time. Finish the practice quiz at the end of a lesson to open the next one.
-        </p>
+            return (
+              <li key={t.id}>
+                <Link
+                  to="/learn/$grade/$term/$topicId"
+                  params={{ grade, term, topicId: t.id }}
+                  className="sb-press block"
+                >
+                  {body}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );
