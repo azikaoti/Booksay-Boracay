@@ -1,3 +1,12 @@
+import { initializeApp, getApps } from "firebase/app";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+} from "firebase/auth";
+import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
 import {
   exportProgressBundle,
   importProgressBundle,
@@ -6,10 +15,9 @@ import {
 } from "@/data/progressStore";
 
 const GMAIL_META_KEY = "booksay_boracay_gmail_sync_meta_v1";
-const dynamicImport = new Function("specifier", "return import(specifier);");
 
 function getFirebaseConfig() {
-  const env = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
+  const env = import.meta.env || {};
   const config = {
     apiKey: env.VITE_FIREBASE_API_KEY,
     authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -79,7 +87,7 @@ export function getCloudSyncStatus() {
       configured: false,
       email: meta?.email || null,
       lastSyncedAt: meta?.lastSyncedAt || null,
-      message: "Online — add VITE_FIREBASE_* keys to enable Gmail cloud backup.",
+      message: "Online — add VITE_FIREBASE_* keys to .env to enable Gmail backup.",
     };
   }
 
@@ -103,13 +111,6 @@ export async function signInWithGmailAndSync() {
   }
 
   try {
-    const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult }, { getFirestore, doc, setDoc, getDoc }] =
-      await Promise.all([
-        dynamicImport("firebase/app"),
-        dynamicImport("firebase/auth"),
-        dynamicImport("firebase/firestore"),
-      ]);
-
     const { config } = getFirebaseConfig();
     const app = getApps().length ? getApps()[0] : initializeApp(config);
     const auth = getAuth(app);
@@ -189,13 +190,10 @@ export async function signInWithGmailAndSync() {
         : `Backed up progress to ${user.email || "Gmail account"}.`,
     };
   } catch (err) {
-    const missingPkg = String(err?.message || "").includes("Cannot find package") || String(err?.message || "").includes("Failed to fetch dynamically imported module");
     return {
       ok: false,
-      reason: missingPkg ? "missing-firebase" : "error",
-      message: missingPkg
-        ? "Firebase SDK is not installed yet. Offline local save still works."
-        : err?.message || "Could not complete Gmail sign-in right now. Offline progress is safe.",
+      reason: "error",
+      message: err?.message || "Could not complete Gmail sign-in right now. Offline progress is safe.",
     };
   }
 }
