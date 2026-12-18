@@ -474,3 +474,60 @@ export function subscribePlayerState(listener) {
     window.removeEventListener("storage", onChange);
   };
 }
+
+
+const STUDENT_KEY = "booksay_boracay_student_session_v1";
+
+export function loadStudentSession() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STUDENT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.name ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function signInStudent({ name, grade = "1", section = "" } = {}) {
+  const cleanName = String(name || "").trim();
+  if (!cleanName) return null;
+  const session = {
+    id: `student-${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "user"}`,
+    name: cleanName,
+    grade: String(grade || "1"),
+    section: String(section || "").trim(),
+    signedInAt: new Date().toISOString(),
+  };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STUDENT_KEY, JSON.stringify(session));
+    } catch {}
+  }
+  const current = loadPlayerState();
+  savePlayerState({
+    ...current,
+    profile: {
+      ...current.profile,
+      name: cleanName,
+      grade: session.grade,
+      section: session.section,
+    },
+  });
+  if (typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+    } catch {}
+  }
+  return session;
+}
+
+export function signOutStudent() {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(STUDENT_KEY);
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+    } catch {}
+  }
+}

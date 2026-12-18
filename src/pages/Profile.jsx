@@ -14,6 +14,7 @@ import {
   Target,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import StudentSignInCard from "@/components/StudentSignInCard";
 import Glyph from "@/components/Glyph";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -157,6 +158,7 @@ export default function Profile() {
                 className="sb-press grid h-9 w-9 place-items-center rounded-full border border-border bg-card"
               >
                 <Pencil className="h-3.5 w-3.5" />
+      <div className="px-5 pt-4"><StudentSignInCard onSessionChange={() => setPlayerState(loadPlayerState())} /></div>
               </button>
             </DialogTrigger>
             <DialogContent className="max-w-[340px] rounded-[28px]">
