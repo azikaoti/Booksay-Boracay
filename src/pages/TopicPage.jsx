@@ -14,6 +14,7 @@ import {
 import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
 import { cn } from "@/lib/utils";
+import { DEFAULT_FOLDERS, saveFlashcardsToLessonFolder } from "@/data/decksStore";
 
 const NOTE_PROMPTS = [
   "Explain it like I am 5",
@@ -147,7 +148,8 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
-export default function TopicPage() {
+export default function TopicPage(props) {
+  const [deckFolder, setDeckFolder] = React.useState(DEFAULT_FOLDERS[0]);
   const data = SAMPLE_DATA;
   const module = data.module;
 
@@ -270,7 +272,14 @@ export default function TopicPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => toast.success("Deck saved in local preview!")}
+                  onClick={() => saveFlashcardsToLessonFolder({
+          title: typeof module !== "undefined" && module?.title ? `${module.title} Cards` : "Lesson Flashcards",
+          subject: typeof module !== "undefined" && module?.subject ? module.subject : "Lesson",
+          folder: deckFolder,
+          emoji: typeof module !== "undefined" && module?.emoji ? module.emoji : "🃏",
+          cards: typeof cards !== "undefined" && Array.isArray(cards) ? cards : [],
+        });
+        toast.success(`Saved to ${deckFolder}`);}
                   className="sb-press mt-3 w-full rounded-2xl bg-secondary py-2.5 text-[12px] font-bold text-secondary-foreground"
                 >
                   Save these as a deck

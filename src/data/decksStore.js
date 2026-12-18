@@ -123,6 +123,58 @@ export function moveDeckToFolder(deckId, folderName) {
   return saveDecks(next);
 }
 
+
+export function saveFlashcardsToLessonFolder({ title, subject = "Lesson Cards", folder = "Everyday Phrases", emoji = "📚", cards = [] }) {
+  const cleanTitle = String(title || "Lesson Deck").trim() || "Lesson Deck";
+  const cleanFolder = String(folder || "Everyday Phrases").trim() || "Everyday Phrases";
+  const normalizedCards = (Array.isArray(cards) ? cards : [])
+    .map((c, idx) => {
+      const front = String(c?.front ?? c?.term ?? c?.word ?? "").trim();
+      const back = String(c?.back ?? c?.meaning ?? c?.definition ?? "").trim();
+      if (!front || !back) return null;
+      return {
+        id: c?.id || `lcard-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        front,
+        back,
+        mastered: Boolean(c?.mastered),
+      };
+    })
+    .filter(Boolean);
+
+  const current = loadDecks();
+  const existingIdx = current.findIndex(
+    (d) => d.title.toLowerCase() === cleanTitle.toLowerCase() && (d.folder || "Everyday Phrases") === cleanFolder
+  );
+
+  let next;
+  if (existingIdx >= 0) {
+    next = current.map((d, i) =>
+      i === existingIdx
+        ? normalizeDeck({
+            ...d,
+            cards: [...(d.cards || []), ...normalizedCards],
+            last_reviewed: new Date().toISOString(),
+          })
+        : d
+    );
+  } else {
+    const newDeck = normalizeDeck({
+      id: `deck-${Date.now()}`,
+      title: cleanTitle,
+      subject,
+      folder: cleanFolder,
+      emoji,
+      cards: normalizedCards,
+      card_count: normalizedCards.length,
+      mastered_count: normalizedCards.filter((c) => c.mastered).length,
+      last_reviewed: new Date().toISOString(),
+    });
+    next = [newDeck, ...current];
+  }
+
+  return saveDecks(next);
+}
+
 export function subscribeDecks(listener) {
   if (typeof window === "undefined") return () => {};
   const onChange = () => listener(loadDecks());
