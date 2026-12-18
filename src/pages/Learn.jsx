@@ -7,7 +7,7 @@ import { loadLessonProgress, subscribePlayerState } from "@/data/progressStore";
 
 const BASE_GRADES = [
   { grade: 1, topicIds: ["topic-1", "topic-2"], totalTopics: 2, subjects: ["Aklanon", "English"] },
-  { grade: 2, topicIds: [], totalTopics: 4, subjects: ["Reading", "Vocabulary"] },
+  { grade: 2, topicIds: [], totalTopics: 0, subjects: ["Reading", "Vocabulary"] },
   { grade: 3, topicIds: [], totalTopics: 0, subjects: [] },
 ];
 
@@ -42,8 +42,12 @@ export default function Learn() {
         back="/"
         action={
           isAdmin ? (
-            <Link aria-label="Content studio" className="sb-press grid h-9 w-9 place-items-center rounded-full border border-border bg-card" to="/admin">
-              <Settings2 className="h-4 w-4"/>
+            <Link
+              to="/admin"
+              aria-label="Content studio"
+              className="sb-press grid h-9 w-9 place-items-center rounded-full border border-border bg-card"
+            >
+              <Settings2 className="h-4 w-4" />
             </Link>
           ) : null
         }
@@ -58,7 +62,12 @@ export default function Learn() {
           {grades.map((g) => {
             const pct = g.topics ? Math.round((g.completed / g.topics) * 100) : 0;
             return (
-              <Link String(g.grade) className="sb-press flex items-center gap-3.5 rounded-[26px] border border-border bg-card p-4 shadow-sm" grade: key="{g.grade}" params="{{" to="/learn/$grade" }}>
+              <Link
+                key={g.grade}
+                to="/learn/$grade"
+                params={{ grade: String(g.grade) }}
+                className="sb-press flex items-center gap-3.5 rounded-[26px] border border-border bg-card p-4 shadow-sm"
+              >
                 <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-secondary">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Grade</span>
                   <span className="text-xl font-bold leading-none">{g.grade}</span>
@@ -72,7 +81,7 @@ export default function Learn() {
                     <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground"/>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               </Link>
             );
           })}
@@ -90,7 +99,10 @@ export default function Learn() {
               }
               action={
                 isAdmin ? (
-                  <Link className="sb-press rounded-2xl bg-primary px-4 py-2.5 text-[12px] font-bold text-primary-foreground" to="/admin">
+                  <Link
+                    to="/admin"
+                    className="sb-press rounded-2xl bg-primary px-4 py-2.5 text-[12px] font-bold text-primary-foreground"
+                  >
                     Open content studio
                   </Link>
                 ) : null
