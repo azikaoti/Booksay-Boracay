@@ -361,21 +361,29 @@ function readStoredNotes(storageKey) {
 }
 
 function NotesTab({ module }) {
-  const storageKey = getNotesStorageKey(module);
+  const storageKey = `booksay_boracay_topic_notes_${module?.id || module?.title || "default"}`;
+  const readNotes = () => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notes, setNotes] = useState(() => readStoredNotes(storageKey));
+  const [notes, setNotes] = useState(readNotes);
 
   useEffect(() => {
-    setNotes(readStoredNotes(storageKey));
+    setNotes(readNotes());
   }, [storageKey]);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(notes));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
   }, [notes, storageKey]);
 
   const save = async () => {
@@ -383,10 +391,7 @@ function NotesTab({ module }) {
     setSaving(true);
     try {
       await new Promise((r) => setTimeout(r, 150));
-      setNotes((prev) => [
-        { id: `note-${Date.now()}`, body: text.trim() },
-        ...prev,
-      ]);
+      setNotes((prev) => [{ id: `note-${Date.now()}`, body: text.trim() }, ...prev]);
       setText("");
       toast.success("Notes saved — nice thinking!");
     } catch {
