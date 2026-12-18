@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -146,6 +146,40 @@ function downloadModule(module) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
+const useTopicNotePersistence = (storageKey) => {
+  const [savedNote, setSavedNote] = React.useState(() => {
+    try {
+      return window.localStorage.getItem(storageKey) || "";
+    } catch {
+      return "";
+    }
+  });
+  const [draftNote, setDraftNote] = React.useState(savedNote);
+
+  React.useEffect(() => {
+    try {
+      const existing = window.localStorage.getItem(storageKey) || "";
+      setSavedNote(existing);
+      setDraftNote(existing);
+    } catch {
+      setSavedNote("");
+      setDraftNote("");
+    }
+  }, [storageKey]);
+
+  const saveNote = React.useCallback(() => {
+    setSavedNote(draftNote);
+    try {
+      window.localStorage.setItem(storageKey, draftNote);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [draftNote, storageKey]);
+
+  return { draftNote, setDraftNote, savedNote, saveNote };
+};
 
 export default function TopicPage() {
   const data = SAMPLE_DATA;
