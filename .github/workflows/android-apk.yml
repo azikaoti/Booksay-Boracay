@@ -41,6 +41,7 @@ jobs:
       - name: Build debug APK
         run: |
           cd android
+          chmod +x ./gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK artifact
@@ -48,3 +49,4 @@ jobs:
         with:
           name: booksay-boracay-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
