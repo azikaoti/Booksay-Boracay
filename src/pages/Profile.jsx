@@ -27,6 +27,35 @@ import {
 } from "@/data/progressStore";
 import { cn } from "@/lib/utils";
 
+
+function compressPhotoFile(file, maxSize = 256) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result || ""));
+          return;
+        }
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, (img.width - side) / 2);
+        const sy = Math.max(0, (img.height - side) / 2);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 const AVATARS = ["🌴", "🌊", "⛵", "☀️", "🐚", "🌺", "🐢", "🐠", "🦀", "🥥", "🌅", "🏝️"];
 
 const prettyDate = (value) => {
@@ -149,7 +178,29 @@ export default function Profile() {
                   />
                 </div>
                 <div>
-                  <Label className="text-[11px]">Avatar</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-[11px]">Avatar or photo</Label>
+                    <label className="sb-press cursor-pointer rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground">
+                      Upload photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          try {
+                            const dataUrl = await compressPhotoFile(file);
+                            setAvatar(dataUrl);
+                            toast.success("Photo selected — tap Save changes");
+                          } catch {
+                            toast.error("Could not load that image.");
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                   <div className="mt-1 grid grid-cols-6 gap-2">
                     {AVATARS.map((a) => (
                       <button
