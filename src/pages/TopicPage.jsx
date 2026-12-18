@@ -10,6 +10,7 @@ import {
   Target,
   PartyPopper,
   RotateCcw,
+  FolderOpen,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
@@ -148,8 +149,8 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
-export default function TopicPage(props) {
-  const [deckFolder, setDeckFolder] = React.useState(DEFAULT_FOLDERS[0]);
+export default function TopicPage() {
+  const [deckFolder, setDeckFolder] = useState(DEFAULT_FOLDERS[0]);
   const data = SAMPLE_DATA;
   const module = data.module;
 
@@ -176,6 +177,22 @@ export default function TopicPage(props) {
     if (passed) {
       setShowCelebration(true);
     }
+  };
+
+  const handleSaveDeck = () => {
+    const cardsToSave = Array.isArray(module.flashcards) ? module.flashcards : [];
+    if (!cardsToSave.length) {
+      toast.error("No flashcards to save in this lesson.");
+      return;
+    }
+    saveFlashcardsToLessonFolder({
+      title: module?.title ? `${module.title} Cards` : "Lesson Flashcards",
+      subject: module?.subject || "Lesson",
+      folder: deckFolder,
+      emoji: module?.emoji || "🃏",
+      cards: cardsToSave,
+    });
+    toast.success(`Saved ${cardsToSave.length} cards to ${deckFolder}`);
   };
 
   return (
@@ -270,17 +287,28 @@ export default function TopicPage(props) {
                     </div>
                   ))}
                 </div>
+
+                <label className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-secondary/60 px-3 py-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-foreground">
+                    <FolderOpen className="h-3.5 w-3.5 text-primary" /> Folder
+                  </span>
+                  <select
+                    value={deckFolder}
+                    onChange={(e) => setDeckFolder(e.target.value)}
+                    className="max-w-[190px] truncate rounded-lg border border-border bg-background px-2 py-1 text-[11px] font-semibold outline-none"
+                  >
+                    {DEFAULT_FOLDERS.map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
                 <button
                   type="button"
-                  onClick={() => saveFlashcardsToLessonFolder({
-          title: typeof module !== "undefined" && module?.title ? `${module.title} Cards` : "Lesson Flashcards",
-          subject: typeof module !== "undefined" && module?.subject ? module.subject : "Lesson",
-          folder: deckFolder,
-          emoji: typeof module !== "undefined" && module?.emoji ? module.emoji : "🃏",
-          cards: typeof cards !== "undefined" && Array.isArray(cards) ? cards : [],
-        });
-        toast.success(`Saved to ${deckFolder}`);}
-                  className="sb-press mt-3 w-full rounded-2xl bg-secondary py-2.5 text-[12px] font-bold text-secondary-foreground"
+                  onClick={handleSaveDeck}
+                  className="sb-press mt-2.5 w-full rounded-2xl bg-secondary py-2.5 text-[12px] font-bold text-secondary-foreground"
                 >
                   Save these as a deck
                 </button>
@@ -351,22 +379,6 @@ export default function TopicPage(props) {
       />
     </div>
   );
-}
-
-function getNotesStorageKey(module) {
-  return `booksay_boracay_topic_notes_${module?.id || module?.title || "default"}`;
-}
-
-function readStoredNotes(storageKey) {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
 }
 
 function NotesTab({ module }) {
