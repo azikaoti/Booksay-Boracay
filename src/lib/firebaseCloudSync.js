@@ -6,6 +6,7 @@ import {
 } from "@/data/progressStore";
 
 const GMAIL_META_KEY = "booksay_boracay_gmail_sync_meta_v1";
+const dynamicImport = new Function("specifier", "return import(specifier);");
 
 function getFirebaseConfig() {
   const env = typeof import.meta !== "undefined" && import.meta.env ? import.meta.env : {};
@@ -19,6 +20,16 @@ function getFirebaseConfig() {
   };
   const ready = Boolean(config.apiKey && config.projectId);
   return { ready, config };
+}
+
+function extractXpFromBundle(bundle) {
+  if (!bundle?.player) return 0;
+  try {
+    const parsed = typeof bundle.player === "string" ? JSON.parse(bundle.player) : bundle.player;
+    return Number(parsed?.profile?.xp) || 0;
+  } catch {
+    return 0;
+  }
 }
 
 export function loadGmailSyncMeta() {
@@ -92,9 +103,12 @@ export async function signInWithGmailAndSync() {
   }
 
   try {
-    const { initializeApp, getApps } = await import("firebase/app");
-    const { getAuth, GoogleAuthProvider, signInWithPopup } = await import("firebase/auth");
-    const { getFirestore, doc, setDoc, getDoc } = await import("firebase/firestore");
+    const [{ initializeApp, getApps }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult }, { getFirestore, doc, setDoc, getDoc }] =
+      await Promise.all([
+        dynamicImport("firebase/app"),
+        dynamicImport("firebase/auth"),
+        dynamicImport("firebase/firestore"),
+      ]);
 
     const { config } = getFirebaseConfig();
     const app = getApps().length ? getApps()[0] : initializeApp(config);
@@ -102,12 +116,37 @@ export async function signInWithGmailAndSync() {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
-    const cred = await signInWithPopup(auth, provider);
-    const user = cred.user;
+    let user = auth.currentUser;
+    if (!user) {
+      const redirectRes = await getRedirectResult(auth).catch(() => null);
+      user = redirectRes?.user || null;
+    }
+
+    if (!user) {
+      try {
+        const cred = await signInWithPopup(auth, provider);
+        user = cred.user;
+      } catch (popupErr) {
+        if (
+          popupErr?.code === "auth/popup-blocked" ||
+          popupErr?.code === "auth/operation-not-supported-in-this-environment"
+        ) {
+          await signInWithRedirect(auth, provider);
+          return {
+            ok: true,
+            redirecting: true,
+            message: "Redirecting to Google sign-in...",
+          };
+        }
+        throw popupErr;
+      }
+    }
+
     const db = getFirestore(app);
     const userRef = doc(db, "booksay_student_backups", user.uid);
 
     const localBundle = exportProgressBundle();
+    const localXp = extractXpFromBundle(localBundle);
     const student = loadStudentSession();
     const now = new Date().toISOString();
 
@@ -116,7 +155,8 @@ export async function signInWithGmailAndSync() {
 
     if (snap.exists()) {
       const cloudData = snap.data();
-      if (cloudData?.bundle && (!localBundle?.player || cloudData.updatedAt > (localBundle.exportedAt || ""))) {
+      const cloudXp = extractXpFromBundle(cloudData?.bundle);
+      if (cloudData?.bundle && ((localXp === 0 && cloudXp > 0) || cloudXp > localXp)) {
         importProgressBundle(cloudData.bundle);
         restoredFromCloud = true;
       }
@@ -145,14 +185,17 @@ export async function signInWithGmailAndSync() {
       restoredFromCloud,
       meta,
       message: restoredFromCloud
-        ? `Synced and restored backup for ${user.email || "Gmail account"}.`
+        ? `Synced and restored higher-XP backup for ${user.email || "Gmail account"}.`
         : `Backed up progress to ${user.email || "Gmail account"}.`,
     };
   } catch (err) {
+    const missingPkg = String(err?.message || "").includes("Cannot find package") || String(err?.message || "").includes("Failed to fetch dynamically imported module");
     return {
       ok: false,
-      reason: "error",
-      message: err?.message || "Could not complete Gmail sign-in right now. Offline progress is safe.",
+      reason: missingPkg ? "missing-firebase" : "error",
+      message: missingPkg
+        ? "Firebase SDK is not installed yet. Offline local save still works."
+        : err?.message || "Could not complete Gmail sign-in right now. Offline progress is safe.",
     };
   }
 }
