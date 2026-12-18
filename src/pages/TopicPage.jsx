@@ -147,40 +147,6 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
-
-const useTopicNotePersistence = (storageKey) => {
-  const [savedNote, setSavedNote] = React.useState(() => {
-    try {
-      return window.localStorage.getItem(storageKey) || "";
-    } catch {
-      return "";
-    }
-  });
-  const [draftNote, setDraftNote] = React.useState(savedNote);
-
-  React.useEffect(() => {
-    try {
-      const existing = window.localStorage.getItem(storageKey) || "";
-      setSavedNote(existing);
-      setDraftNote(existing);
-    } catch {
-      setSavedNote("");
-      setDraftNote("");
-    }
-  }, [storageKey]);
-
-  const saveNote = React.useCallback(() => {
-    setSavedNote(draftNote);
-    try {
-      window.localStorage.setItem(storageKey, draftNote);
-    } catch {
-      // Ignore storage errors
-    }
-  }, [draftNote, storageKey]);
-
-  return { draftNote, setDraftNote, savedNote, saveNote };
-};
-
 export default function TopicPage() {
   const data = SAMPLE_DATA;
   const module = data.module;
@@ -378,10 +344,39 @@ export default function TopicPage() {
   );
 }
 
+function getNotesStorageKey(module) {
+  return `booksay_boracay_topic_notes_${module?.id || module?.title || "default"}`;
+}
+
+function readStoredNotes(storageKey) {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function NotesTab({ module }) {
+  const storageKey = getNotesStorageKey(module);
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
-  const [notes, setNotes] = useState([]);
+  const [notes, setNotes] = useState(() => readStoredNotes(storageKey));
+
+  useEffect(() => {
+    setNotes(readStoredNotes(storageKey));
+  }, [storageKey]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(notes));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [notes, storageKey]);
 
   const save = async () => {
     if (!text.trim()) return;
@@ -426,7 +421,7 @@ function NotesTab({ module }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={5}
-          placeholder="Write your takeaway for ${module.title}…"
+          placeholder={`Write your takeaway for ${module.title}…`}
           className="mt-2.5 w-full resize-none rounded-2xl border border-border bg-background p-3 text-[12.5px] leading-relaxed outline-none focus:ring-2 focus:ring-ring/40"
         />
         <button
