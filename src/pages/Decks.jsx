@@ -143,7 +143,8 @@ export default function Decks() {
               return (
                 <Link
                   key={deck.id}
-                  to="/"
+                  to="/decks/$deckId"
+                  params={{ deckId: deck.id }}
                   className="sb-press flex flex-col rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-2xl bg-secondary text-lg">

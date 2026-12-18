@@ -46,7 +46,8 @@ export default function Practice() {
           {topics.map((t) => (
             <Link
               key={t.id}
-              to="/"
+              to="/practice/$topicId"
+              params={{ topicId: t.id }}
               className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg">
@@ -86,7 +87,7 @@ export default function Practice() {
               body="Open a lesson first. Once a topic is touched, its practice quiz appears here."
               action={
                 <Link
-                  to="/"
+                  to="/learn"
                   className="sb-press rounded-2xl bg-primary px-4 py-2.5 text-[12px] font-bold text-primary-foreground"
                 >
                   Browse lessons
