@@ -55,9 +55,35 @@ const SAMPLE_SHOP_ITEMS = [
   },
 ];
 
+
+const SHOP_STORAGE_KEY = "booksay_boracay_shop_state_v1";
+function loadShopState() {
+  try {
+    const raw = window.localStorage.getItem(SHOP_STORAGE_KEY);
+    if (!raw) return { xp: 180, owned: ["paraw-sailor"] };
+    const parsed = JSON.parse(raw);
+    return {
+      xp: typeof parsed.xp === "number" ? parsed.xp : 180,
+      owned: Array.isArray(parsed.owned) ? parsed.owned : ["paraw-sailor"],
+    };
+  } catch {
+    return { xp: 180, owned: ["paraw-sailor"] };
+  }
+}
+function saveShopState(state) {
+  try {
+    window.localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(state));
+    window.dispatchEvent(new Event("booksay-shop-updated"));
+  } catch {}
+}
+
 export default function Shop() {
   const [busy, setBusy] = useState(null);
-  const [xp, setXp] = useState(180);
+  const [shopState, setShopState] = useState(loadShopState);
+  const xp = shopState.xp;
+  const owned = shopState.owned;
+  useEffect(() => { saveShopState(shopState); }, [shopState]);
+  const setXp = (valOrFn) => setShopState((prev) => ({ ...prev, xp: typeof valOrFn === "function" ? valOrFn(prev.xp) : valOrFn }));
   const [owned, setOwned] = useState(["avatar-paraw"]);
   const list = SAMPLE_SHOP_ITEMS;
 

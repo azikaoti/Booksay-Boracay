@@ -74,6 +74,31 @@ const SAMPLE_ATTEMPTS = [
   },
 ];
 
+
+function useSyncedXp(fallbackXp = 180) {
+  const readXp = () => {
+    try {
+      const raw = window.localStorage.getItem("booksay_boracay_shop_state_v1");
+      if (!raw) return fallbackXp;
+      const parsed = JSON.parse(raw);
+      return typeof parsed.xp === "number" ? parsed.xp : fallbackXp;
+    } catch {
+      return fallbackXp;
+    }
+  };
+  const [syncedXp, setSyncedXp] = React.useState(readXp);
+  React.useEffect(() => {
+    const update = () => setSyncedXp(readXp());
+    window.addEventListener("booksay-shop-updated", update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener("booksay-shop-updated", update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
+  return syncedXp;
+}
+
 export default function Profile() {
   const [profile, setProfile] = useState(INITIAL_PROFILE);
   const [attempts] = useState(SAMPLE_ATTEMPTS);
