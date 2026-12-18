@@ -1,30 +1,60 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
 
-const SAMPLE_PASSAGE = {
-  id: "passage-1",
-  title: "Morning Along White Beach",
-  subject: "Reading Comprehension",
-  level: "Starter",
-  minutes: 2,
-  emoji: "🌊",
-  body: "Early in the morning on Boracay, the sand is cool beneath your feet and fishermen prepare their boats near the shore. A friendly greeting in the local language makes every walk along the path feel welcoming.",
-  questions: [
-    {
-      prompt: "What is the sand like early in the morning?",
-      options: ["Cool beneath your feet", "Too hot to walk on", "Covered in snow", "Under deep water"],
-      answerIndex: 0,
-    },
-    {
-      prompt: "Who is near the shore in the morning?",
-      options: ["Fishermen preparing boats", "Construction workers", "Train conductors", "Ski instructors"],
-      answerIndex: 0,
-    },
-  ],
-};
+const PASSAGES = [
+  {
+    id: "passage-1",
+    title: "Morning Along White Beach",
+    subject: "Reading Comprehension",
+    level: "Starter",
+    minutes: 2,
+    emoji: "🌊",
+    body: "Early in the morning on Boracay, the sand is cool beneath your feet and fishermen prepare their boats near the shore. A friendly greeting in the local language makes every walk along the path feel welcoming.",
+    questions: [
+      {
+        prompt: "What is the sand like early in the morning?",
+        options: ["Cool beneath your feet", "Too hot to walk on", "Covered in snow", "Under deep water"],
+        answerIndex: 0,
+      },
+      {
+        prompt: "Who is near the shore in the morning?",
+        options: ["Fishermen preparing boats", "Construction workers", "Train conductors", "Ski instructors"],
+        answerIndex: 0,
+      },
+    ],
+  },
+  {
+    id: "passage-2",
+    title: "Sailing on a Paraw at Sunset",
+    subject: "Reading Comprehension",
+    level: "Easy",
+    minutes: 3,
+    emoji: "⛵",
+    body: "A traditional paraw uses two outriggers and twin sails powered by the wind rather than a noisy motor. As the sun dips toward the horizon, the sails glow warm orange over calm water.",
+    questions: [
+      {
+        prompt: "What powers a paraw?",
+        options: ["The wind", "A diesel engine", "Pedals", "Tidal waves alone"],
+        answerIndex: 0,
+      },
+      {
+        prompt: "How many outriggers does a paraw have?",
+        options: ["Two", "None", "Six", "One giant wheel"],
+        answerIndex: 0,
+      },
+    ],
+  },
+];
+
+const SAMPLE_PASSAGE = PASSAGES[0];
+
+function getPassageById(passageId) {
+  if (!passageId) return SAMPLE_PASSAGE;
+  return PASSAGES.find((p) => p.id === passageId) || SAMPLE_PASSAGE;
+}
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
@@ -41,7 +71,7 @@ function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
         <RotateCcw className="h-4 w-4" /> Try again
       </button>
       <Link
-        to="/"
+        to="/reading"
         className="mt-2 block rounded-2xl border border-border py-2.5 text-[12px] font-bold"
       >
         Back to reading
@@ -51,7 +81,9 @@ function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
 }
 
 export default function PassagePage() {
-  const [passage] = useState(SAMPLE_PASSAGE);
+  const params = useParams({ strict: false });
+  const initialPassage = getPassageById(params?.passageId);
+  const [passage] = useState(initialPassage);
   const [started, setStarted] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -78,7 +110,7 @@ export default function PassagePage() {
       <PageHeader
         title={passage?.title || "Reading"}
         subtitle={passage?.subject || "Comprehension"}
-        back="/"
+        back="/reading"
         emoji={passage?.emoji}
       />
 
