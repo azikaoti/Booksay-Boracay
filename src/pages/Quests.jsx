@@ -1,60 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Flame, Hourglass, Sparkles } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import QuestRow from "@/components/QuestRow";
-
-const INITIAL_DASHBOARD = {
-  profile: {
-    streak: 3,
-    xp: 180,
-    focus_minutes: 24,
-  },
-  quests: [
-    {
-      id: "d1",
-      period: "daily",
-      title: "Finish 1 lesson",
-      progress: 1,
-      target: 1,
-      xp_reward: 25,
-    },
-    {
-      id: "d2",
-      period: "daily",
-      title: "Master 5 flashcards",
-      progress: 3,
-      target: 5,
-      xp_reward: 20,
-    },
-    {
-      id: "d3",
-      period: "daily",
-      title: "Play a word game",
-      progress: 0,
-      target: 1,
-      xp_reward: 15,
-    },
-    {
-      id: "w1",
-      period: "weekly",
-      title: "Complete 4 lessons this week",
-      progress: 2,
-      target: 4,
-      xp_reward: 75,
-    },
-    {
-      id: "w2",
-      period: "weekly",
-      title: "Log 60 focus minutes",
-      progress: 24,
-      target: 60,
-      xp_reward: 60,
-    },
-  ],
-};
+import { loadPlayerState, subscribePlayerState } from "@/data/progressStore";
 
 export default function Quests() {
-  const [data] = useState(INITIAL_DASHBOARD);
+  const [data, setData] = useState(() => loadPlayerState());
+
+  useEffect(() => {
+    setData(loadPlayerState());
+    return subscribePlayerState(setData);
+  }, []);
+
   const quests = data?.quests || [];
   const daily = quests.filter((q) => q.period === "daily");
   const weekly = quests.filter((q) => q.period === "weekly");

@@ -18,6 +18,12 @@ import Glyph from "@/components/Glyph";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { loadDecks, subscribeDecks } from "@/data/decksStore";
+import {
+  loadPlayerState,
+  subscribePlayerState,
+  updateProfileInfo,
+} from "@/data/progressStore";
 import { cn } from "@/lib/utils";
 
 const AVATARS = ["🌴", "🌊", "⛵", "☀️", "🐚", "🌺", "🐢", "🐠", "🦀", "🥥", "🌅", "🏝️"];
@@ -39,91 +45,52 @@ const BADGES = [
   { key: "scholar", label: "Scholar", icon: GraduationCap, test: (p) => (p.xp || 0) >= 2000 },
 ];
 
-const INITIAL_PROFILE = {
-  id: "local-player",
-  display_name: "Boracay Learner",
-  title: "Island Explorer",
-  avatar: "🌴",
-  streak: 3,
-  best_streak: 7,
-  xp: 180,
-  accuracy: 88,
-  focus_minutes: 24,
-  quizzes_taken: 2,
-  cards_mastered: 12,
-};
-
-const SAMPLE_ATTEMPTS = [
-  {
-    id: "att-1",
-    quiz_title: "White Beach Greetings",
-    percent: 90,
-    correct: 9,
-    total: 10,
-    xp_earned: 30,
-    created_date: "2026-12-16T10:00:00Z",
-  },
-  {
-    id: "att-2",
-    quiz_title: "Market & Boat Phrases",
-    percent: 85,
-    correct: 17,
-    total: 20,
-    xp_earned: 40,
-    created_date: "2026-12-18T08:30:00Z",
-  },
-];
-
-
-function useSyncedXp(fallbackXp = 180) {
-  const readXp = () => {
-    try {
-      const raw = window.localStorage.getItem("booksay_boracay_shop_state_v1");
-      if (!raw) return fallbackXp;
-      const parsed = JSON.parse(raw);
-      return typeof parsed.xp === "number" ? parsed.xp : fallbackXp;
-    } catch {
-      return fallbackXp;
-    }
-  };
-  const [syncedXp, setSyncedXp] = React.useState(readXp);
-  React.useEffect(() => {
-    const update = () => setSyncedXp(readXp());
-    window.addEventListener("booksay-shop-updated", update);
-    window.addEventListener("storage", update);
-    return () => {
-      window.removeEventListener("booksay-shop-updated", update);
-      window.removeEventListener("storage", update);
-    };
-  }, []);
-  return syncedXp;
+function countMasteredCards() {
+  return loadDecks().reduce((total, deck) => total + (Number(deck.mastered_count) || 0), 0);
 }
 
 export default function Profile() {
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
-  const [attempts] = useState(SAMPLE_ATTEMPTS);
+  const [playerState, setPlayerState] = useState(() => loadPlayerState());
+  const [masteredCards, setMasteredCards] = useState(() => countMasteredCards());
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(INITIAL_PROFILE.display_name);
-  const [avatar, setAvatar] = useState(INITIAL_PROFILE.avatar);
-  const [title, setTitle] = useState(INITIAL_PROFILE.title);
+  const [name, setName] = useState(playerState.profile.display_name);
+  const [avatar, setAvatar] = useState(playerState.profile.avatar);
+  const [title, setTitle] = useState(playerState.profile.title);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setPlayerState(loadPlayerState());
+    setMasteredCards(countMasteredCards());
+    const unsubPlayer = subscribePlayerState(setPlayerState);
+    const unsubDecks = subscribeDecks(() => setMasteredCards(countMasteredCards()));
+    return () => {
+      unsubPlayer();
+      unsubDecks();
+    };
+  }, []);
+
+  const profile = {
+    ...playerState.profile,
+    cards_mastered: Math.max(playerState.profile.cards_mastered || 0, masteredCards),
+  };
+  const attempts = playerState.attempts || [];
 
   useEffect(() => {
     setName(profile.display_name || "");
     setAvatar(profile.avatar || "🌴");
     setTitle(profile.title || "");
-  }, [profile]);
+  }, [profile.display_name, profile.avatar, profile.title]);
 
   const save = async () => {
     setSaving(true);
     try {
       await new Promise((r) => setTimeout(r, 150));
-      setProfile((prev) => ({
-        ...prev,
-        display_name: name.trim() || prev.display_name,
+      const updated = updateProfileInfo({
+        display_name: name.trim() || profile.display_name,
         avatar,
-        title: title.trim() || prev.title,
-      }));
+        title: title.trim() || profile.title,
+      });
+      setPlayerState(updated);
       setOpen(false);
       toast.success("Profile updated");
     } catch {
@@ -222,7 +189,7 @@ export default function Profile() {
             Level {level} · {xp} XP total
           </p>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${levelPct}%` }} />
+            <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${levelPct}%` }} />
           </div>
         </div>
 
@@ -257,7 +224,7 @@ export default function Profile() {
 
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-[13px] font-bold">Recent quizzes</h2>
-          <Link to="/" className="text-[11px] font-semibold text-primary">
+          <Link to="/practice" className="text-[11px] font-semibold text-primary">
             Practice
           </Link>
         </div>
