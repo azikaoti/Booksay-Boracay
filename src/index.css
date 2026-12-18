@@ -1,6 +1,95 @@
 @import "tailwindcss";
 
-@theme {
+:root {
+  --background: 40 100% 97%;
+  --foreground: 226 55% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 226 55% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 226 55% 15%;
+  --primary: 339 82% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 340 100% 95%;
+  --secondary-foreground: 339 55% 22%;
+  --muted: 40 48% 94%;
+  --muted-foreground: 226 20% 42%;
+  --accent: 226 84% 48%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 4 84% 55%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 340 45% 90%;
+  --input: 340 45% 90%;
+  --ring: 339 82% 50%;
+  --sand: 40 98% 78%;
+  --sea: 192 90% 44%;
+  --coral: 6 88% 60%;
+  --sun: 47 100% 55%;
+  --foam: 176 75% 88%;
+  --palm: 152 55% 33%;
+  --lagoon: 184 85% 54%;
+  --chart-1: 339 82% 50%;
+  --chart-2: 226 84% 48%;
+  --chart-3: 47 100% 55%;
+  --chart-4: 152 55% 33%;
+  --chart-5: 6 88% 60%;
+  --radius: 1.25rem;
+  --font-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sidebar-background: 40 50% 96%;
+  --sidebar-foreground: 203 45% 15%;
+  --sidebar-primary: 339 74% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 340 62% 94%;
+  --sidebar-accent-foreground: 203 45% 15%;
+  --sidebar-border: 340 28% 89%;
+  --sidebar-ring: 339 74% 50%;
+}
+
+.dark {
+  --background: 226 42% 9%;
+  --foreground: 40 45% 96%;
+  --card: 226 36% 13%;
+  --card-foreground: 40 45% 96%;
+  --popover: 226 36% 13%;
+  --popover-foreground: 40 45% 96%;
+  --primary: 339 80% 64%;
+  --primary-foreground: 339 45% 8%;
+  --secondary: 339 24% 20%;
+  --secondary-foreground: 339 30% 96%;
+  --muted: 339 14% 22%;
+  --muted-foreground: 339 12% 72%;
+  --accent: 226 80% 66%;
+  --accent-foreground: 226 45% 8%;
+  --destructive: 4 74% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 339 16% 26%;
+  --input: 339 16% 26%;
+  --ring: 339 80% 64%;
+  --sand: 40 70% 60%;
+  --sea: 192 75% 48%;
+  --coral: 6 80% 62%;
+  --sun: 47 95% 62%;
+  --foam: 176 45% 48%;
+  --palm: 152 40% 42%;
+  --lagoon: 184 70% 52%;
+  --chart-1: 339 80% 64%;
+  --chart-2: 226 80% 66%;
+  --chart-3: 47 95% 62%;
+  --chart-4: 152 40% 42%;
+  --chart-5: 6 80% 62%;
+  --sidebar-background: 202 36% 13%;
+  --sidebar-foreground: 190 30% 96%;
+  --sidebar-primary: 339 72% 62%;
+  --sidebar-primary-foreground: 340 45% 8%;
+  --sidebar-accent: 340 22% 20%;
+  --sidebar-accent-foreground: 190 30% 96%;
+  --sidebar-border: 340 16% 26%;
+  --sidebar-ring: 339 72% 62%;
+}
+
+@theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
@@ -20,121 +109,30 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --color-sand: hsl(var(--sand));
-  --color-sea: hsl(var(--sea));
-  --color-coral: hsl(var(--coral));
-  --color-sun: hsl(var(--sun));
-  --color-foam: hsl(var(--foam));
-  --color-palm: hsl(var(--palm));
-  --color-lagoon: hsl(var(--lagoon));
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
-:root {
-  --background: 40 55% 97%;
-  --foreground: 203 45% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 203 45% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 203 45% 15%;
-  --primary: 339 74% 50%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 340 62% 94%;
-  --secondary-foreground: 340 45% 20%;
-  --muted: 40 32% 93%;
-  --muted-foreground: 200 20% 42%;
-  --accent: 189 90% 33%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 0 72% 52%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 340 28% 89%;
-  --input: 340 28% 89%;
-  --ring: 339 74% 50%;
-  --sand: 38 92% 78%;
-  --sea: 191 78% 45%;
-  --coral: 14 86% 63%;
-  --sun: 44 96% 62%;
-  --foam: 176 62% 88%;
-  --palm: 152 45% 36%;
-  --lagoon: 184 72% 55%;
-  --chart-1: 339 74% 50%;
-  --chart-2: 189 90% 33%;
-  --chart-3: 44 92% 56%;
-  --chart-4: 152 45% 36%;
-  --chart-5: 14 84% 58%;
-  --radius: 1.25rem;
-  --font-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Lexend", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --sidebar-background: 40 50% 96%;
-  --sidebar-foreground: 203 45% 15%;
-  --sidebar-primary: 339 74% 50%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 340 62% 94%;
-  --sidebar-accent-foreground: 203 45% 15%;
-  --sidebar-border: 340 28% 89%;
-  --sidebar-ring: 339 74% 50%;
-}
-
-.dark {
-  --background: 202 42% 9%;
-  --foreground: 190 30% 96%;
-  --card: 202 36% 13%;
-  --card-foreground: 190 30% 96%;
-  --popover: 202 36% 13%;
-  --popover-foreground: 190 30% 96%;
-  --primary: 339 72% 62%;
-  --primary-foreground: 340 45% 8%;
-  --secondary: 340 22% 20%;
-  --secondary-foreground: 340 30% 96%;
-  --muted: 340 14% 22%;
-  --muted-foreground: 340 12% 72%;
-  --accent: 186 72% 46%;
-  --accent-foreground: 202 45% 8%;
-  --destructive: 0 70% 58%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 340 16% 26%;
-  --input: 340 16% 26%;
-  --ring: 339 72% 62%;
-  --sand: 38 62% 58%;
-  --sea: 191 65% 48%;
-  --coral: 14 72% 58%;
-  --sun: 44 82% 58%;
-  --foam: 176 42% 48%;
-  --palm: 152 38% 44%;
-  --lagoon: 184 55% 46%;
-  --chart-1: 339 72% 62%;
-  --chart-2: 186 72% 46%;
-  --chart-3: 44 82% 58%;
-  --chart-4: 152 38% 44%;
-  --chart-5: 14 72% 58%;
-  --sidebar-background: 202 36% 13%;
-  --sidebar-foreground: 190 30% 96%;
-  --sidebar-primary: 339 72% 62%;
-  --sidebar-primary-foreground: 340 45% 8%;
-  --sidebar-accent: 340 22% 20%;
-  --sidebar-accent-foreground: 190 30% 96%;
-  --sidebar-border: 340 16% 26%;
-  --sidebar-ring: 339 72% 62%;
-}
-
 @layer base {
   * {
-    border-color: var(--color-border);
-    outline-color: color-mix(in srgb, var(--color-ring) 50%, transparent);
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: manipulation;
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
 
   h1, h2, h3, h4 {
@@ -143,7 +141,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    background-color: hsl(var(--primary) / 0.2);
   }
 }
 
@@ -156,9 +154,7 @@
     scrollbar-width: none;
   }
   .sb-press {
-    transition-property: transform;
-    transition-duration: 150ms;
-    transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    transition: transform 150ms cubic-bezier(0, 0, 0.2, 1);
   }
   .sb-press:active {
     transform: scale(0.97);
