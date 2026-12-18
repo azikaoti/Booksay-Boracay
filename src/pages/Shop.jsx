@@ -56,7 +56,7 @@ const SAMPLE_SHOP_ITEMS = [
 ];
 
 const SHOP_STORAGE_KEY = "booksay_boracay_shop_state_v1";
-const DEFAULT_SHOP_STATE = { xp: 180, owned: ["avatar-paraw"] };
+const DEFAULT_SHOP_STATE = { xp: 0, owned: [] };
 
 function loadShopState() {
   try {

@@ -133,7 +133,7 @@ function normalizePlayerState(rawState) {
   const rawProfile = rawState?.profile || {};
   const shopXp = readShopXp();
   const baseXp = Math.max(0, Number(rawProfile.xp) || 0);
-  const resolvedXp = shopXp !== null ? shopXp : baseXp;
+  const resolvedXp = typeof rawProfile.xp === "number" ? baseXp : (shopXp !== null ? shopXp : 0);
 
   const rawQuests = Array.isArray(rawState?.quests) && rawState.quests.length ? rawState.quests : base.quests;
   const quests = rawQuests.map((q) => {
