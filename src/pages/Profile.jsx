@@ -114,7 +114,7 @@ export default function Profile() {
   ];
 
   return (
-    <div className="pb-8">
+    <div className="sb-rise pb-8">
       <PageHeader
         title="Profile"
         subtitle="Your progress so far"
@@ -180,7 +180,7 @@ export default function Profile() {
         }
       />
 
-      <div className="px-5 pt-5">
+      <div className="px-5 pt-5 sb-stagger">
         <div className="rounded-[28px] border border-border bg-card p-5 text-center">
           <div className="mx-auto grid h-20 w-20 place-items-center rounded-[28px] bg-secondary text-primary ring-1 ring-border">
             <Glyph value={profile.avatar} className="h-9 w-9" />
@@ -206,7 +206,7 @@ export default function Profile() {
         </div>
 
         <h2 className="mt-6 text-[13px] font-bold">Badges</h2>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <div className="mt-2 grid grid-cols-4 gap-2 sb-stagger">
           {BADGES.map((badge) => {
             const cur = Math.min(badge.target, badge.current(profile));
             const earned = badge.test(profile);

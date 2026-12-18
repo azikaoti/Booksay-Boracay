@@ -5,6 +5,7 @@ import { LogOut, Settings2, ShieldCheck, Volume2, Sparkles } from "lucide-react"
 import Glyph from "@/components/Glyph";
 import PageHeader from "@/components/PageHeader";
 import { Switch } from "@/components/ui/switch";
+import { loadPlayerState, subscribePlayerState } from "@/data/progressStore";
 
 const SAMPLE_USER = {
   full_name: "Boracay Learner",
@@ -19,7 +20,9 @@ const SAMPLE_PROFILE = {
 
 export default function Settings() {
   const user = SAMPLE_USER;
-  const profile = SAMPLE_PROFILE;
+  const [playerState, setPlayerState] = useState(() => loadPlayerState());
+  useEffect(() => { setPlayerState(loadPlayerState()); return subscribePlayerState(setPlayerState); }, []);
+  const profile = playerState.profile || SAMPLE_PROFILE;
   const [sound, setSound] = useState(true);
   const [motion, setMotion] = useState(true);
 
@@ -51,10 +54,10 @@ export default function Settings() {
   const isAdmin = user?.role === "admin";
 
   return (
-    <div className="pb-8">
+    <div className="sb-rise pb-8">
       <PageHeader title="Settings" subtitle="Account and app options" back="/" />
 
-      <div className="px-5 pt-5">
+      <div className="px-5 pt-5 sb-stagger">
         <div className="rounded-[24px] border border-border bg-card p-4">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Signed in as</p>
           <div className="mt-2 flex items-center gap-3">
