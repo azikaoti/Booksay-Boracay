@@ -389,6 +389,44 @@ export function simulateNextDayStreak() {
   });
 }
 
+
+const LESSONS_KEY = "booksay_boracay_lesson_progress_v1";
+
+export function loadLessonProgress() {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(LESSONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function recordLessonResult(topicId, percent) {
+  if (!topicId) return {};
+  const score = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  const current = loadLessonProgress();
+  const prev = current[topicId] || { status: "not_started", quiz_percent: 0 };
+  const best = Math.max(Number(prev.quiz_percent) || 0, score);
+  const status = best >= 60 || prev.status === "completed" ? "completed" : "in_progress";
+  const next = {
+    ...current,
+    [topicId]: {
+      status,
+      quiz_percent: best,
+      updated_at: new Date().toISOString(),
+    },
+  };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(LESSONS_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+    } catch {}
+  }
+  return next;
+}
+
 export function subscribePracticeTopics(listener) {
   if (typeof window === "undefined") return () => {};
   const onChange = () => listener(loadPracticeTopics());

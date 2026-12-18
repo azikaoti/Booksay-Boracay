@@ -19,7 +19,7 @@ import PageHeader from "@/components/PageHeader";
 import QuizRunner from "@/components/QuizRunner";
 import { cn } from "@/lib/utils";
 import { DEFAULT_FOLDERS, saveFlashcardsToLessonFolder } from "@/data/decksStore";
-import { awardProgress } from "@/data/progressStore";
+import { awardProgress, loadLessonProgress, recordLessonResult } from "@/data/progressStore";
 
 const NOTE_PROMPTS = [
   "Explain it like I am 5",
@@ -193,20 +193,20 @@ function LocalCelebration({ show, title, subtitle, onClose }) {
 
 function downloadModule(module) {
   const lines = [
-    `${module.title} — Grade ${module.grade}, Term ${module.term}`,
+    `${lessonModule.title} — Grade ${lessonModule.grade}, Term ${lessonModule.term}`,
     "",
-    module.description || "",
+    lessonModule.description || "",
     "",
     "KEY POINTS",
-    ...(module.key_points || []).map((k) => `• ${k}`),
+    ...(lessonModule.key_points || []).map((k) => `• ${k}`),
     "",
-    ...(module.lessons || []).flatMap((l) => [`## ${l.title}`, l.content, ""]),
+    ...(lessonModule.lessons || []).flatMap((l) => [`## ${l.title}`, l.content, ""]),
   ];
   const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${module.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.txt`;
+  a.download = `${lessonModule.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.txt`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -214,7 +214,7 @@ function downloadModule(module) {
 }
 
 function getVideosStorageKey(module) {
-  return `booksay_boracay_topic_videos_${module?.id || module?.title || "default"}`;
+  return `booksay_boracay_topic_videos_${lessonModule?.id || lessonModule?.title || "default"}`;
 }
 
 function loadStoredVideos(storageKey) {
@@ -280,7 +280,7 @@ function downloadVideoOrGuide(video, moduleTitle) {
 export default function TopicPage() {
   const params = useParams({ strict: false });
   const data = getModuleBundle(params?.topicId);
-  const module = data.module;
+  const lessonModule = data.module;
   const videoStorageKey = getVideosStorageKey(module);
 
   const [deckFolder, setDeckFolder] = useState(DEFAULT_FOLDERS[0]);
@@ -324,17 +324,18 @@ export default function TopicPage() {
   };
 
   const finishQuiz = ({ correct, total }) => {
-    const safeTotal = Math.max(1, total || (module.quiz || []).length || 1);
+    const safeTotal = Math.max(1, total || (lessonModule.quiz || []).length || 1);
     const safeCorrect = correct || 0;
     const percent = Math.round((safeCorrect / safeTotal) * 100);
     const passed = percent >= 60;
     const xpEarned = passed ? 25 : 10;
+    recordLessonResult(lessonModule.id, percent);
     const updated = awardProgress({
       xpEarned,
       questId: passed ? "d1" : null,
       attempt: {
         id: `att-${Date.now()}`,
-        quiz_title: module.title,
+        quiz_title: lessonModule.title,
         percent,
         correct: safeCorrect,
         total: safeTotal,
@@ -357,16 +358,16 @@ export default function TopicPage() {
   };
 
   const handleSaveDeck = () => {
-    const cardsToSave = Array.isArray(module.flashcards) ? module.flashcards : [];
+    const cardsToSave = Array.isArray(lessonModule.flashcards) ? lessonModule.flashcards : [];
     if (!cardsToSave.length) {
       toast.error("No flashcards to save in this lesson.");
       return;
     }
     saveFlashcardsToLessonFolder({
-      title: module?.title ? `${module.title} Cards` : "Lesson Flashcards",
-      subject: module?.subject || "Lesson",
+      title: lessonModule?.title ? `${lessonModule.title} Cards` : "Lesson Flashcards",
+      subject: lessonModule?.subject || "Lesson",
       folder: deckFolder,
-      emoji: module?.emoji || "🃏",
+      emoji: lessonModule?.emoji || "🃏",
       cards: cardsToSave,
     });
     toast.success(`Saved ${cardsToSave.length} cards to ${deckFolder}`);
@@ -375,10 +376,10 @@ export default function TopicPage() {
   return (
     <div className="pb-8">
       <PageHeader
-        title={module.title}
-        subtitle={`${module.subject || "Lesson"} · Grade ${module.grade} · Term ${module.term}`}
-        back="/"
-        emoji={module.emoji}
+        title={lessonModule.title}
+        subtitle={`${lessonModule.subject || "Lesson"} · Grade ${lessonModule.grade} · Term ${lessonModule.term}`}
+        back={`/learn/${lessonModule.grade || 1}/${lessonModule.term || 1}`}
+        emoji={lessonModule.emoji}
       />
 
       <div className="px-5 pt-4">
@@ -401,7 +402,7 @@ export default function TopicPage() {
         {tab === "read" ? (
           <div className="mt-4 space-y-3">
             <div className="rounded-[24px] border border-border bg-card p-4">
-              <p className="text-[12.5px] leading-relaxed text-foreground/90">{module.description}</p>
+              <p className="text-[12.5px] leading-relaxed text-foreground/90">{lessonModule.description}</p>
               <div className="mt-3 flex items-center gap-2">
                 <button
                   type="button"
@@ -413,7 +414,7 @@ export default function TopicPage() {
               </div>
             </div>
 
-            {(module.lessons || []).map((lesson, i) => (
+            {(lessonModule.lessons || []).map((lesson, i) => (
               <article key={lesson.id || i} className="rounded-[24px] border border-border bg-card p-4">
                 <div className="flex items-center gap-2">
                   <span className="grid h-6 w-6 place-items-center rounded-lg bg-primary/12 text-[11px] font-bold text-primary">
@@ -491,7 +492,7 @@ export default function TopicPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => downloadVideoOrGuide(vid, module.title)}
+                              onClick={() => downloadVideoOrGuide(vid, lessonModule.title)}
                               className="sb-press inline-flex items-center gap-1 rounded-xl bg-secondary px-2.5 py-1.5 text-[10.5px] font-bold text-secondary-foreground"
                               title="Download video or link sheet"
                             >
@@ -553,7 +554,7 @@ export default function TopicPage() {
                 <Sparkles className="h-4 w-4 text-primary" /> Key points
               </h2>
               <ul className="mt-2.5 space-y-2">
-                {(module.key_points || []).map((point, i) => (
+                {(lessonModule.key_points || []).map((point, i) => (
                   <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                     <span className="text-foreground/85">{point}</span>
@@ -562,11 +563,11 @@ export default function TopicPage() {
               </ul>
             </div>
 
-            {(module.flashcards || []).length ? (
+            {(lessonModule.flashcards || []).length ? (
               <div className="rounded-[24px] border border-border bg-card p-4">
                 <h2 className="text-[13.5px] font-bold">Quick cards</h2>
                 <div className="mt-2 space-y-1.5">
-                  {(module.flashcards || []).slice(0, 4).map((c) => (
+                  {(lessonModule.flashcards || []).slice(0, 4).map((c) => (
                     <div key={c.id} className="rounded-xl bg-secondary/60 px-3 py-2">
                       <p className="text-[12px] font-semibold">{c.front}</p>
                       <p className="text-[11px] text-muted-foreground">{c.back}</p>
@@ -628,7 +629,7 @@ export default function TopicPage() {
                 }}
               />
             ) : quizMode ? (
-              <QuizRunner questions={module.quiz || []} onFinish={finishQuiz} />
+              <QuizRunner questions={lessonModule.quiz || []} onFinish={finishQuiz} />
             ) : (
               <div className="rounded-[26px] border border-border bg-card p-5 text-center">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl bg-secondary text-primary">
@@ -636,9 +637,9 @@ export default function TopicPage() {
                 </div>
                 <h2 className="mt-3 text-[15px] font-bold">Lesson practice</h2>
                 <p className="mx-auto mt-1.5 max-w-[260px] text-[12px] leading-relaxed text-muted-foreground">
-                  {(module.quiz || []).length} questions. Score 60% or more to finish the lesson and unlock the next one.
+                  {(lessonModule.quiz || []).length} questions. Score 60% or more to finish the lesson and unlock the next one.
                 </p>
-                {data.progress?.quiz_percent ? (
+                {(loadLessonProgress()[lessonModule.id]?.quiz_percent || data.progress?.quiz_percent) ? (
                   <p className="mt-2 text-[11px] font-bold text-primary">
                     Best so far: {data.progress.quiz_percent}%
                   </p>
@@ -646,10 +647,10 @@ export default function TopicPage() {
                 <button
                   type="button"
                   onClick={() => setQuizMode(true)}
-                  disabled={(module.quiz || []).length === 0}
+                  disabled={(lessonModule.quiz || []).length === 0}
                   className="sb-press mt-4 w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground disabled:opacity-40"
                 >
-                  {(module.quiz || []).length ? "Start practice quiz" : "No quiz yet"}
+                  {(lessonModule.quiz || []).length ? "Start practice quiz" : "No quiz yet"}
                 </button>
               </div>
             )}
@@ -668,7 +669,7 @@ export default function TopicPage() {
 }
 
 function NotesTab({ module }) {
-  const storageKey = `booksay_boracay_topic_notes_${module?.id || module?.title || "default"}`;
+  const storageKey = `booksay_boracay_topic_notes_${lessonModule?.id || lessonModule?.title || "default"}`;
   const readNotes = () => {
     if (typeof window === "undefined") return [];
     try {
@@ -734,7 +735,7 @@ function NotesTab({ module }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={5}
-          placeholder={`Write your takeaway for ${module.title}…`}
+          placeholder={`Write your takeaway for ${lessonModule.title}…`}
           className="mt-2.5 w-full resize-none rounded-2xl border border-border bg-background p-3 text-[12.5px] leading-relaxed outline-none focus:ring-2 focus:ring-ring/40"
         />
         <button
