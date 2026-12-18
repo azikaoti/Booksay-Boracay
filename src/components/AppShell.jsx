@@ -11,8 +11,8 @@ const TABS = [
 
 export default function AppShell({ children }) {
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-secondary/60 via-background to-sand/40 md:flex md:justify-center">
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-background md:h-screen md:max-w-[440px] md:border-x md:border-border/70 md:shadow-[0_0_80px_-40px_rgba(232,23,96,0.35)]">
+    <div className="min-h-dvh w-full bg-gradient-to-b from-secondary/60 via-background to-sand/40 md:flex md:justify-center">
+      <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-background md:max-w-[440px] md:border-x md:border-border/70 md:shadow-[0_0_80px_-40px_rgba(232,23,96,0.35)]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-primary/10 via-lagoon/20 to-transparent"
@@ -31,7 +31,7 @@ function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="shrink-0 border-t border-border/80 bg-card/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md"
+      className="shrink-0 border-t border-border/80 bg-card/95 px-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md"
     >
       <div className="grid grid-cols-4 gap-1">
         {TABS.map((tab) => {
