@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   Check,
@@ -35,57 +35,117 @@ const TABS = [
   { key: "practice", label: "Practice" },
 ];
 
-const SAMPLE_DATA = {
-  locked: false,
-  progress: { status: "in_progress", quiz_percent: 80 },
-  module: {
-    id: "topic-1",
-    title: "White Beach Greetings",
-    subject: "Aklanon & English",
-    grade: 1,
-    term: 1,
-    emoji: "🌊",
-    description:
-      "Learn friendly everyday greetings and polite phrases you can use along the shore and around the island.",
-    lessons: [
-      {
-        id: "l1",
-        title: "Time-of-Day Greetings",
-        content:
-          "Use 'Maayong aga' in the morning and 'Maayong hapon' in the afternoon. A warm smile and calm pace make greetings natural.",
-      },
-      {
-        id: "l2",
-        title: "Saying Thank You & Asking Help",
-        content:
-          "'Salamat' means thank you, and 'Salamat gid' adds extra warmth. When asking directions, keep questions short and clear.",
-      },
-    ],
-    key_points: [
-      "Match the greeting to the time of day.",
-      "Add 'gid' to 'Salamat' for extra warmth.",
-      "Short, polite phrases are easiest to remember in conversation.",
-    ],
-    flashcards: [
-      { id: "f1", front: "Maayong aga", back: "Good morning" },
-      { id: "f2", front: "Salamat gid", back: "Thank you very much" },
-      { id: "f3", front: "Diin ro beach?", back: "Where is the beach?" },
-    ],
-    quiz: [
-      {
-        prompt: "Which phrase means 'Good morning'?",
-        options: ["Maayong aga", "Salamat gid", "Dali lang", "Uli run"],
-        answerIndex: 0,
-      },
-      {
-        prompt: "What does 'Salamat gid' express?",
-        options: ["A goodbye", "Thank you very much", "A question about price", "A request to wait"],
-        answerIndex: 1,
-      },
-    ],
+const MODULES_BY_ID = {
+  "topic-1": {
+    locked: false,
+    progress: { status: "in_progress", quiz_percent: 0 },
+    module: {
+      id: "topic-1",
+      title: "White Beach Greetings",
+      subject: "Aklanon & English",
+      grade: 1,
+      term: 1,
+      emoji: "🌊",
+      description:
+        "Learn friendly everyday greetings and polite phrases you can use along the shore and around the island.",
+      lessons: [
+        {
+          id: "l1",
+          title: "Time-of-Day Greetings",
+          content:
+            "Use 'Maayong aga' in the morning and 'Maayong hapon' in the afternoon. A warm smile and calm pace make greetings natural.",
+        },
+        {
+          id: "l2",
+          title: "Saying Thank You & Asking Help",
+          content:
+            "'Salamat' means thank you, and 'Salamat gid' adds extra warmth. When asking directions, keep questions short and clear.",
+        },
+      ],
+      key_points: [
+        "Match the greeting to the time of day.",
+        "Add 'gid' to 'Salamat' for extra warmth.",
+        "Short, polite phrases are easiest to remember in conversation.",
+      ],
+      flashcards: [
+        { id: "f1", front: "Maayong aga", back: "Good morning" },
+        { id: "f2", front: "Salamat gid", back: "Thank you very much" },
+        { id: "f3", front: "Diin ro beach?", back: "Where is the beach?" },
+      ],
+      quiz: [
+        {
+          prompt: "Which phrase means 'Good morning'?",
+          options: ["Maayong aga", "Salamat gid", "Dali lang", "Uli run"],
+          answerIndex: 0,
+        },
+        {
+          prompt: "What does 'Salamat gid' express?",
+          options: ["A goodbye", "Thank you very much", "A question about price", "A request to wait"],
+          answerIndex: 1,
+        },
+      ],
+    },
+    next: { id: "topic-2", title: "Paraw & Island Directions" },
   },
-  next: { id: "topic-2", title: "Paraw & Island Directions" },
+  "topic-2": {
+    locked: false,
+    progress: { status: "not_started", quiz_percent: 0 },
+    module: {
+      id: "topic-2",
+      title: "Paraw & Island Directions",
+      subject: "Aklanon & English",
+      grade: 1,
+      term: 1,
+      emoji: "⛵",
+      description:
+        "Explore traditional twin-outrigger sailboats and everyday phrases for getting around Boracay.",
+      lessons: [
+        {
+          id: "l2-1",
+          title: "Sailing on a Paraw",
+          content:
+            "A paraw uses twin outriggers and wind power without a motor, gliding smoothly past White Beach and Puka Shell.",
+        },
+        {
+          id: "l2-2",
+          title: "Asking Directions Politely",
+          content:
+            "Start with 'Palihog' (please) and 'Diin ro...' (where is...) when asking a local resident or boat operator.",
+        },
+      ],
+      key_points: [
+        "A paraw relies on wind and two outriggers rather than an engine.",
+        "Use 'Diin ro...' to ask where a place is.",
+        "Polite openers make asking for directions friendly and clear.",
+      ],
+      flashcards: [
+        { id: "f2-1", front: "Diin ro...", back: "Where is..." },
+        { id: "f2-2", front: "Palihog", back: "Please" },
+        { id: "f2-3", front: "Paraw", back: "Traditional twin-outrigger sailboat" },
+      ],
+      quiz: [
+        {
+          prompt: "What powers a paraw sailboat?",
+          options: ["The wind", "An outboard motor", "Paddles only", "Tidal pumps"],
+          answerIndex: 0,
+        },
+        {
+          prompt: "Which word means 'Please'?",
+          options: ["Palihog", "Salamat", "Uli", "Aga"],
+          answerIndex: 0,
+        },
+      ],
+    },
+    next: null,
+  },
 };
+
+function getModuleBundle(topicId) {
+  if (topicId && MODULES_BY_ID[topicId]) {
+    return MODULES_BY_ID[topicId];
+  }
+  return MODULES_BY_ID["topic-1"];
+}
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
@@ -153,15 +213,25 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
-
 function getVideosStorageKey(module) {
   return `booksay_boracay_topic_videos_${module?.id || module?.title || "default"}`;
+}
+
+function loadStoredVideos(storageKey) {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 function getEmbedUrl(url) {
   const raw = String(url || "").trim();
   if (!raw) return null;
-  const ytMatch = raw.match(/(?:youtube.com/watch?v=|youtu.be/|youtube.com/shorts/)([A-Za-z0-9_-]{6,})/);
+  const ytMatch = raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
   if (ytMatch) {
     return `https://www.youtube.com/embed/${ytMatch[1]}`;
   }
@@ -170,7 +240,7 @@ function getEmbedUrl(url) {
 
 function isDirectVideoFile(url) {
   const raw = String(url || "").trim().toLowerCase();
-  return /.(mp4|webm|ogg)(?.*)?$/.test(raw) || raw.startsWith("blob:");
+  return /\.(mp4|webm|ogg)(\?.*)?$/.test(raw) || raw.startsWith("blob:");
 }
 
 function downloadVideoOrGuide(video, moduleTitle) {
@@ -208,21 +278,28 @@ function downloadVideoOrGuide(video, moduleTitle) {
 }
 
 export default function TopicPage() {
+  const params = useParams({ strict: false });
+  const data = getModuleBundle(params?.topicId);
+  const module = data.module;
+  const videoStorageKey = getVideosStorageKey(module);
+
   const [deckFolder, setDeckFolder] = useState(DEFAULT_FOLDERS[0]);
-  const videoStorageKey = getVideosStorageKey(SAMPLE_DATA.module);
-  const [videos, setVideos] = useState(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage.getItem(videoStorageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
+  const [videos, setVideos] = useState(() => loadStoredVideos(videoStorageKey));
   const [activeVideoId, setActiveVideoId] = useState(null);
   const [videoTitle, setVideoTitle] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [tab, setTab] = useState("read");
+  const [quizMode, setQuizMode] = useState(false);
+  const [result, setResult] = useState(null);
+  const [showCelebration, setShowCelebration] = useState(false);
+
+  useEffect(() => {
+    setVideos(loadStoredVideos(videoStorageKey));
+    setActiveVideoId(null);
+    setTab("read");
+    setQuizMode(false);
+    setResult(null);
+  }, [videoStorageKey]);
 
   useEffect(() => {
     try {
@@ -245,13 +322,6 @@ export default function TopicPage() {
     setVideoUrl("");
     toast.success("Video added to lesson");
   };
-  const data = SAMPLE_DATA;
-  const module = data.module;
-
-  const [tab, setTab] = useState("read");
-  const [quizMode, setQuizMode] = useState(false);
-  const [result, setResult] = useState(null);
-  const [showCelebration, setShowCelebration] = useState(false);
 
   const finishQuiz = ({ correct, total }) => {
     const safeTotal = Math.max(1, total || (module.quiz || []).length || 1);
@@ -357,7 +427,6 @@ export default function TopicPage() {
               </article>
             ))}
 
-            
             <div className="rounded-[24px] border border-border bg-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold">
@@ -601,6 +670,7 @@ export default function TopicPage() {
 function NotesTab({ module }) {
   const storageKey = `booksay_boracay_topic_notes_${module?.id || module?.title || "default"}`;
   const readNotes = () => {
+    if (typeof window === "undefined") return [];
     try {
       const raw = window.localStorage.getItem(storageKey);
       const parsed = raw ? JSON.parse(raw) : [];
