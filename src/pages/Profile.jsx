@@ -156,7 +156,7 @@ export default function Profile() {
                 </div>
                 <div>
                   <Label className="text-[11px]">Avatar</Label>
-                  <div className="mt-1 grid grid-cols-6 gap-1.5">
+                  <div className="mt-1 grid grid-cols-6 gap-2">
                     {AVATARS.map((a) => (
                       <button
                         key={a}
@@ -201,7 +201,7 @@ export default function Profile() {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-4 gap-1.5">
+        <div className="mt-3 grid grid-cols-4 gap-2">
           {stats.map((s) => (
             <div key={s.label} className="rounded-[18px] border border-border bg-card p-2.5 text-center">
               <s.icon className="mx-auto h-3.5 w-3.5 text-primary" />
@@ -212,7 +212,7 @@ export default function Profile() {
         </div>
 
         <h2 className="mt-6 text-[13px] font-bold">Badges</h2>
-        <div className="mt-2 grid grid-cols-4 gap-1.5">
+        <div className="mt-2 grid grid-cols-4 gap-2">
           {BADGES.map((badge) => {
             const earned = badge.test(profile);
             return (
@@ -256,7 +256,7 @@ export default function Profile() {
           ) : null}
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-1.5">
+        <div className="mt-4 grid grid-cols-3 gap-2">
           {[
             { label: "Cards mastered", value: profile.cards_mastered || 0 },
             { label: "Focus minutes", value: profile.focus_minutes || 0 },
