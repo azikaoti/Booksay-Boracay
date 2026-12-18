@@ -371,6 +371,30 @@ export function recordPracticeResult(topicId, percent, meta = {}) {
 }
 
 
+
+export function resetProgressState() {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(PLAYER_KEY);
+      window.localStorage.removeItem(PRACTICE_KEY);
+      window.localStorage.removeItem(SHOP_KEY);
+      window.localStorage.removeItem(LESSONS_KEY);
+    } catch {}
+  }
+  const fresh = savePlayerState({
+    ...DEFAULT_PLAYER_STATE,
+    profile: { ...DEFAULT_PLAYER_STATE.profile, xp: 0, streak: 0, best_streak: 0 },
+  });
+  savePracticeTopics(DEFAULT_PRACTICE_TOPICS);
+  if (typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(new Event(UPDATE_EVENT));
+      window.dispatchEvent(new Event("booksay-shop-updated"));
+    } catch {}
+  }
+  return fresh;
+}
+
 export function simulateNextDayStreak() {
   const current = loadPlayerState();
   const baseDate = current.profile.last_active_date
