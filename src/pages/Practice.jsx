@@ -1,34 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Lock, Target } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
-
-const INITIAL_TOPICS = [
-  {
-    id: "topic-1",
-    title: "White Beach Greetings",
-    grade: 1,
-    term: 1,
-    emoji: "🌊",
-    questions: 3,
-    best: 100,
-    status: "completed",
-  },
-  {
-    id: "topic-2",
-    title: "Paraw & Island Directions",
-    grade: 1,
-    term: 1,
-    emoji: "⛵",
-    questions: 4,
-    best: 65,
-    status: "in_progress",
-  },
-];
+import { loadPracticeTopics, subscribePracticeTopics } from "@/data/progressStore";
 
 export default function Practice() {
-  const [topics] = useState(INITIAL_TOPICS);
+  const [topics, setTopics] = useState(() => loadPracticeTopics());
+
+  useEffect(() => {
+    setTopics(loadPracticeTopics());
+    return subscribePracticeTopics(setTopics);
+  }, []);
 
   return (
     <div className="pb-8">
@@ -43,40 +26,43 @@ export default function Practice() {
         </div>
 
         <div className="mt-4 space-y-2.5 sb-stagger">
-          {topics.map((t) => (
-            <Link
-              key={t.id}
-              to="/practice/$topicId"
-              params={{ topicId: t.id }}
-              className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg">
-                {t.emoji}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold">{t.title}</p>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  Grade {t.grade} · Term {t.term} · {t.questions} questions
-                </p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${t.best}%` }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-bold text-muted-foreground">{t.best}%</span>
-                </div>
-              </div>
-              {t.status === "completed" ? (
-                <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">
-                  done
+          {topics.map((t) => {
+            const pct = Math.max(0, Math.min(100, Number(t.best) || 0));
+            return (
+              <Link
+                key={t.id}
+                to="/practice/$topicId"
+                params={{ topicId: t.id }}
+                className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg">
+                  {t.emoji}
                 </span>
-              ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-              )}
-            </Link>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-semibold">{t.title}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    Grade {t.grade} · Term {t.term} · {t.questions} questions
+                  </p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold text-muted-foreground">{pct}%</span>
+                  </div>
+                </div>
+                {t.status === "completed" ? (
+                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">
+                    done
+                  </span>
+                ) : (
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                )}
+              </Link>
+            );
+          })}
         </div>
 
         {topics.length === 0 ? (
