@@ -34,6 +34,7 @@ export const DEFAULT_PLAYER_STATE = {
     avatar: "🌴",
     streak: 0,
     best_streak: 0,
+    last_active_date: null,
     xp: 0,
     accuracy: 0,
     focus_minutes: 0,
@@ -224,6 +225,67 @@ export function updateProfileInfo(updates) {
   });
 }
 
+
+function getLocalDayKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function dayDiffFromKey(prevKey, todayKey) {
+  if (!prevKey || !todayKey) return null;
+  const [py, pm, pd] = prevKey.split("-").map(Number);
+  const [ty, tm, td] = todayKey.split("-").map(Number);
+  if (!py || !pm || !pd || !ty || !tm || !td) return null;
+  const prevUtc = Date.UTC(py, pm - 1, pd);
+  const todayUtc = Date.UTC(ty, tm - 1, td);
+  return Math.round((todayUtc - prevUtc) / 86400000);
+}
+
+export function computeNextStreak(profile, activeDate = new Date()) {
+  const todayKey = getLocalDayKey(activeDate);
+  const currentStreak = Math.max(0, Number(profile?.streak) || 0);
+  const currentBest = Math.max(currentStreak, Number(profile?.best_streak) || 0);
+  const lastKey = profile?.last_active_date || null;
+
+  if (!lastKey) {
+    const nextStreak = 1;
+    return {
+      streak: nextStreak,
+      best_streak: Math.max(currentBest, nextStreak),
+      last_active_date: todayKey,
+    };
+  }
+
+  const diff = dayDiffFromKey(lastKey, todayKey);
+  if (diff === 0) {
+    const nextStreak = Math.max(1, currentStreak);
+    return {
+      streak: nextStreak,
+      best_streak: Math.max(currentBest, nextStreak),
+      last_active_date: todayKey,
+    };
+  }
+
+  if (diff === 1) {
+    const nextStreak = Math.max(1, currentStreak) + 1;
+    return {
+      streak: nextStreak,
+      best_streak: Math.max(currentBest, nextStreak),
+      last_active_date: todayKey,
+    };
+  }
+
+  // diff > 1 (or unparseable/future reset): start fresh streak for today
+  const nextStreak = 1;
+  return {
+    streak: nextStreak,
+    best_streak: Math.max(currentBest, nextStreak),
+    last_active_date: todayKey,
+  };
+}
+
 export function awardProgress({
   xpEarned = 0,
   focusMinutes = 0,
@@ -251,8 +313,9 @@ export function awardProgress({
       ? Math.round(attempts.reduce((sum, a) => sum + (Number(a.percent) || 0), 0) / attempts.length)
       : current.profile.accuracy;
 
-  const nextStreak = Math.max(1, current.profile.streak);
-  const nextBestStreak = Math.max(current.profile.best_streak, nextStreak);
+  const streakUpdate = computeNextStreak(current.profile);
+  const nextStreak = streakUpdate.streak;
+  const nextBestStreak = streakUpdate.best_streak;
 
   return savePlayerState({
     ...current,
@@ -262,6 +325,7 @@ export function awardProgress({
       focus_minutes: current.profile.focus_minutes + Math.max(0, Number(focusMinutes) || 0),
       streak: nextStreak,
       best_streak: nextBestStreak,
+      last_active_date: streakUpdate.last_active_date,
       quizzes_taken: quizzesTaken,
       accuracy,
     },
