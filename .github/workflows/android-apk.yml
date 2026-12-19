@@ -27,6 +27,16 @@ jobs:
           java-version: "17"
           cache: "gradle"
 
+      - name: Cache Gradle packages and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/build.gradle', 'android/**/build.gradle', 'android/**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
@@ -38,11 +48,22 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK (with retry on Maven 429 rate limit)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          attempt=1
+          max_attempts=4
+          until ./gradlew assembleDebug --no-daemon; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "Gradle build failed after $max_attempts attempts."
+              exit 1
+            fi
+            wait_time=$((attempt * 20))
+            echo "Attempt $attempt failed (possible Maven Central rate limit). Waiting ${wait_time}s before retry..."
+            sleep "$wait_time"
+            attempt=$((attempt + 1))
+          done
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
