@@ -1,12 +1,26 @@
 import { useEffect, useState } from "react";
 import { Cloud, CloudOff, LogIn, LogOut, RefreshCw, UserCheck } from "lucide-react";
+import { getAuth, getRedirectResult } from "firebase/auth";
+import { getApps, initializeApp } from "firebase/app";
 import { loadStudentSession, signInStudent, signOutStudent } from "@/data/progressStore";
 import { getCloudSyncStatus, signInWithGmailAndSync } from "@/lib/firebaseCloudSync";
+
+const GRADE_OPTIONS = [
+  { value: "7", label: "Grade 7 (JHS)" },
+  { value: "8", label: "Grade 8 (JHS)" },
+  { value: "9", label: "Grade 9 (JHS)" },
+  { value: "10", label: "Grade 10 (JHS)" },
+  { value: "11", label: "Grade 11 (SHS)" },
+  { value: "12", label: "Grade 12 (SHS)" },
+];
 
 export default function StudentSignInCard({ onSessionChange }) {
   const [session, setSession] = useState(() => loadStudentSession());
   const [name, setName] = useState(() => loadStudentSession()?.name || "");
-  const [grade, setGrade] = useState(() => loadStudentSession()?.grade || "1");
+  const [grade, setGrade] = useState(() => {
+    const saved = String(loadStudentSession()?.grade || "7");
+    return GRADE_OPTIONS.some((g) => g.value === saved) ? saved : "7";
+  });
   const [section, setSection] = useState(() => loadStudentSession()?.section || "");
   const [error, setError] = useState("");
   const [syncStatus, setSyncStatus] = useState(() => getCloudSyncStatus());
@@ -18,6 +32,31 @@ export default function StudentSignInCard({ onSessionChange }) {
     refreshStatus();
     window.addEventListener("online", refreshStatus);
     window.addEventListener("offline", refreshStatus);
+
+    const env = import.meta.env || {};
+    if (env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID) {
+      try {
+        const app = getApps().length
+          ? getApps()[0]
+          : initializeApp({
+              apiKey: env.VITE_FIREBASE_API_KEY,
+              authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+              projectId: env.VITE_FIREBASE_PROJECT_ID,
+              storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+              messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+              appId: env.VITE_FIREBASE_APP_ID,
+            });
+        const auth = getAuth(app);
+        getRedirectResult(auth)
+          .then((res) => {
+            if (res?.user) {
+              handleGmailSync();
+            }
+          })
+          .catch(() => {});
+      } catch {}
+    }
+
     return () => {
       window.removeEventListener("online", refreshStatus);
       window.removeEventListener("offline", refreshStatus);
@@ -71,7 +110,7 @@ export default function StudentSignInCard({ onSessionChange }) {
             <p className="text-[11px] text-muted-foreground">
               {session
                 ? `Signed in as ${session.name} · Grade ${session.grade}${session.section ? ` (${session.section})` : ""}`
-                : "Sign in to save your student name and grade"}
+                : "Sign in to save your student name and grade (Grades 7–12)"}
             </p>
           </div>
         </div>
@@ -101,15 +140,17 @@ export default function StudentSignInCard({ onSessionChange }) {
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground">Grade</label>
+            <label className="block text-[11px] font-semibold text-muted-foreground">Grade (JHS–SHS)</label>
             <select
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
               className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary"
             >
-              <option value="1">Grade 1</option>
-              <option value="2">Grade 2</option>
-              <option value="3">Grade 3</option>
+              {GRADE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -118,7 +159,7 @@ export default function StudentSignInCard({ onSessionChange }) {
               type="text"
               value={section}
               onChange={(e) => setSection(e.target.value)}
-              placeholder="e.g. Boracay A"
+              placeholder="e.g. Boracay 9-A"
               className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary"
             />
           </div>
