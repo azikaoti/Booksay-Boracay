@@ -59,7 +59,7 @@ function getPassageById(passageId) {
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
-    <div className="rounded-[26px] border border-border bg-card p-5 text-center shadow-sm">
+    <div className="rounded-[26px] border border-border bg-card p-5 text-center shadow-sm" data-sb-day-hero="true">
       <p className="text-3xl font-bold text-primary">{percent}%</p>
       <p className="mt-1 text-xs font-semibold text-foreground">
         {correct} of {total} correct · +{xp} XP · {streak} day streak

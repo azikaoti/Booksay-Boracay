@@ -5,7 +5,7 @@ import Kubo from "@/components/Kubo";
 export default function QuizResult({ percent = 0, correct = 0, total = 0, xp = 0, streak = 0, onRetry, backTo = "/", backLabel = "Done" }) {
   const passed = percent >= 60;
   return (
-    <div className="sb-pop rounded-[28px] border border-border bg-card p-6 text-center shadow-sm">
+    <div className="sb-pop rounded-[28px] border border-border bg-card p-6 text-center shadow-sm" data-sb-day-hero="true">
       <div className="flex justify-center">
         <Kubo size={96} mood={passed ? "cheer" : "happy"} />
       </div>

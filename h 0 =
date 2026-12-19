@@ -1,0 +1,125 @@
+[1mdiff --git a/src/pages/Home.jsx b/src/pages/Home.jsx[m
+[1mindex 6860a02..3215c5f 100644[m
+[1m--- a/src/pages/Home.jsx[m
+[1m+++ b/src/pages/Home.jsx[m
+[36m@@ -14,10 +14,11 @@[m [mimport {[m
+   Target,[m
+ } from "lucide-react";[m
+ import Kubo from "@/components/Kubo";[m
+[31m-import BeachScenery from "@/components/BeachScenery";[m
+ import Glyph from "@/components/Glyph";[m
+ import { useSessionTimer } from "@/context/SessionTimerContext";[m
+ import { loadPlayerState, subscribePlayerState } from "@/data/progressStore";[m
+[32m+[m[32mimport PageBubbles from "@/components/PageBubbles";[m
+[32m+[m[32mimport MinimalStarDots from "@/components/MinimalStarDots";[m
+ [m
+ const formatClock = (totalSeconds) => {[m
+   const s = Math.max(0, Number(totalSeconds) || 0);[m
+[36m@@ -27,17 +28,28 @@[m [mconst formatClock = (totalSeconds) => {[m
+ };[m
+ [m
+ const TILES = [[m
+[31m-  { to: "/practice", icon: Target, label: "Practice", sub: "Quick quizzes", chip: "bg-primary/15 text-primary" },[m
+[31m-  { to: "/decks", icon: Layers, label: "Decks", sub: "Flashcards", chip: "bg-accent/15 text-accent" },[m
+[31m-  { to: "/notes", icon: NotebookPen, label: "Notes", sub: "Summaries", chip: "bg-palm/15 text-palm" },[m
+[31m-  { to: "/focus", icon: Hourglass, label: "Focus", sub: "Pomodoro", chip: "bg-sun/30 text-foreground" },[m
+[31m-  { to: "/games", icon: Gamepad2, label: "Games", sub: "Play & learn", chip: "bg-coral/15 text-coral" },[m
+[31m-  { to: "/reading", icon: BookOpen, label: "Reading", sub: "Passages", chip: "bg-sea/15 text-sea" },[m
+[32m+[m[32m  { to: "/practice", icon: Target, label: "Practice", sub: "Quick quizzes", glyph: "ᜉ" },[m
+[32m+[m[32m  { to: "/decks", icon: Layers, label: "Decks", sub: "Flashcards", glyph: "ᜇ" },[m
+[32m+[m[32m  { to: "/notes", icon: NotebookPen, label: "Notes", sub: "Summaries", glyph: "ᜆ" },[m
+[32m+[m[32m  { to: "/focus", icon: Hourglass, label: "Focus", sub: "Pomodoro", glyph: "ᜂ" },[m
+[32m+[m[32m  { to: "/games", icon: Gamepad2, label: "Games", sub: "Play & learn", glyph: "ᜎ" },[m
+[32m+[m[32m  { to: "/reading", icon: BookOpen, label: "Reading", sub: "Passages", glyph: "ᜊ" },[m
+ ];[m
+ [m
+ export default function Home() {[m
+   const [playerState, setPlayerState] = useState(() => loadPlayerState());[m
+   const { elapsedSeconds } = useSessionTimer();[m
+[32m+[m[32m  const [isDark, setIsDark] = useState(() =>[m
+[32m+[m[32m    typeof document !== "undefined" && document.documentElement.classList.contains("dark")[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m[32m  useEffect(() => {[m
+[32m+[m[32m    const sync = () => setIsDark(document.documentElement.classList.contains("dark"));[m
+[32m+[m[32m    sync();[m
+[32m+[m[32m    const obs = new MutationObserver(sync);[m
+[32m+[m[32m    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });[m
+[32m+[m[32m    return () => obs.disconnect();[m
+[32m+[m[32m  }, []);[m
+ [m
+   useEffect(() => {[m
+     setPlayerState(loadPlayerState());[m
+[36m@@ -58,54 +70,145 @@[m [mexport default function Home() {[m
+   }));[m
+ [m
+   return ([m
+[31m-    <div className="sb-rise px-5 pb-6 pt-6">[m
+[31m-      <header className="sticky top-0 z-20 -mx-5 -mt-6 flex items-center justify-between gap-3 border-b border-border/60 bg-background/95 px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-md">[m
+[31m-        <div className="flex items-center gap-3">[m
+[31m-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary ring-1 ring-border">[m
+[32m+[m[32m    <div[m
+[32m+[m[32m      data-page="home"[m
+[32m+[m[32m      className="sb-home sb-rise min-h-full bg-[#fff0f6] px-5 pb-6 pt-6 dark:bg-[#050f29]"[m
+[32m+[m[32m    >[m
+[32m+[m[32m      <MinimalStarDots />[m
+[32m+[m[32m      <PageBubbles />[m
+[32m+[m
+[32m+[m[32m      <header className="sticky top-0 z-20 -mx-5 -mt-6 flex items-center justify-between gap-3 border-b border-pink-300 bg-[#fff5f9] px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))] dark:border-sky-400/20 dark:bg-[#050f29]">[m
+[32m+[m[32m        <div className="flex min-w-0 items-center gap-3">[m
+[32m+[m[32m          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-pink-300 bg-[#ffe3ee] text-[#c2185b] dark:border-sky-400/25 dark:bg-[#0c2661] dark:text-amber-300">[m
+             <Glyph value={profile.avatar} className="h-6 w-6" />[m
+           </div>[m
+[31m-          <div>[m
+[31m-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Welcome back</p>[m
+[32m+[m[32m          <div className="min-w-0">[m
+[32m+[m[32m            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">[m
+[32m+[m[32m              Welcome back[m
+[32m+[m[32m            </p>[m
+             <div className="flex items-center gap-2">[m
+[31m-              <h1 className="text-xl font-bold leading-tight">{profile.display_name}</h1>[m
+[31m-              <span className="sb-baybayin rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-primary">[m
+[32m+[m[32m              <h1 className="truncate text-xl font-bold leading-tight">{profile.display_name}</h1>[m
+[32m+[m[32m              <span className="sb-baybayin shrink-0 rounded-full border border-pink-300 bg-[#ffe3ee] px-2 py-0.5 text-[11px] font-semibold text-[#c2185b] dark:border-sky-400/20 dark:bg-[#0c2661] dark:text-amber-300">[m
+                 ᜊᜓᜇᜃᜌ᜔[m
+               </span>[m
+             </div>[m
+           </div>[m
+         </div>[m
+[31m-        <div className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5">[m
+[31m-          <Clock className="h-3.5 w-3.5 text-muted-foreground" />[m
+[31m-          <span className="text-[11px] font-semibold tabular-nums text-foreground">{formatClock(elapsedSeconds)}</span>[m
+[32m+[m
+[32m+[m[32m        <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-pink-300 bg-white px-2.5 py-1.5 dark:border-sky-400/20 dark:bg-[#081a45]">[m
+[32m+[m[32m          <Clock className="h-3.5 w-3.5 text-[#c2185b] dark:text-amber-300" />[m
+[32m+[m[32m          <span className="text-[11px] font-semibold tabular-nums text-foreground">[m
+[32m+[m[32m            {formatClock(elapsedSeconds)}[m
+[32m+[m[32m          </span>[m
+         </div>[m
+       </header>[m
+ [m
+[31m-      <section className="relative mt-5 overflow-hidden rounded-[28px] bg-gradient-to-br from-[#ff1e7a] via-[#e91e63] to-[#ff6b8b] p-5 text-primary-foreground shadow-lg shadow-primary/30">[m
+[31m-        <BeachScenery />[m
+[31m-        <div className="absolute -right-5 -top-7 opacity-30">[m
+[31m-          <Kubo size={132} bob={false} />[m
+[32m+[m[32m      <section[m
+[32m+[m[32m        data-sb-day-hero="true"[m
+[32m+[m[32m        style={{[m
+[32m+[m[32m          background: isDark[m
+[32m+[m[32m            ? "linear-gradient(125deg, #071942 0%, #0c2c6e 55%, #124599 100%)"[m
+[32m+[m[32m            : "linear-gradient(125deg, #be1255 0%, #e11d63 52%, #f97316 100%)",[m
+[32m+[m[32m        }}[m
+[32m+[m[32m        className="sb-hero relative mt-3 min-h-[104px] overflow-hidden rounded-[20px] border border-[#b0124d] px-3.5 py-2.5 text-white dark:border-sky-400/25"[m
+[32m+[m[32m      >[m
+[32m+[m[32m        {/* Static cream-white 8-rayed PH-inspired sun aligned with Kubo */}[m
+[32m+[m[32m        <div[m
+[32m+[m[32m          aria-hidden="true"[m
+[32m+[m[32m          className="pointer-events-none absolute -right-5 -top-5 z-0 flex h-[116px] w-[116px] items-center justify-center"[m
+[32m+[m[32m        >[m
+[32m+[m[32m          <svg[m
+[32m+[m[32m            viewBox="0 0 120 120"[m
+[32m+[m[32m            className="h-[116px] w-[116px]"[m
+[32m+[m[32m            style={{ color: "#fff7e0" }}[m
+[32m+[m[32m            fill="currentColor"[m
+[32m+[m[32m          >[m
+[32m+[m[32m            <circle cx="60" cy="60" r="40" fill="rgba(255, 247,

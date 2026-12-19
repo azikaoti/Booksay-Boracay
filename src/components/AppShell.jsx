@@ -12,12 +12,8 @@ const TABS = [
 
 export default function AppShell({ children }) {
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-b from-secondary/60 via-background to-sand/40 md:flex md:justify-center">
-      <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-background md:max-w-[440px] md:border-x md:border-border/70 md:shadow-[0_0_80px_-40px_rgba(232,23,96,0.35)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-primary/10 via-lagoon/20 to-transparent"
-        />
+    <div className="min-h-dvh w-full bg-[#ffdce9] dark:bg-[#050f29] md:flex md:justify-center">
+      <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#fff0f6] text-[#1f1224] dark:bg-[#050f29] dark:text-sky-50 md:max-w-[440px] md:border-x md:border-pink-300 dark:md:border-sky-400/20">
         <div className="relative flex-1 touch-pan-y overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar">
           {children}
         </div>
@@ -50,7 +46,7 @@ function TabBar() {
     <nav
       aria-label="Main"
       hidden={kbOpen}
-      className="shrink-0 border-t border-border/80 bg-card/95 px-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md"
+      className="shrink-0 border-t border-pink-300 bg-[#fff5f9] px-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5 dark:border-sky-400/20 dark:bg-[#07163a]"
     >
       <div className="grid grid-cols-4 gap-1">
         {TABS.map((tab) => {
@@ -60,13 +56,15 @@ function TabBar() {
             <Link
               key={tab.to}
               to={tab.to}
-              className="sb-press flex flex-col items-center gap-1 rounded-2xl py-0.5"
+              className="sb-press flex flex-col items-center gap-1 rounded-2xl py-0.5 outline-none focus:outline-none focus-visible:outline-none"
               aria-current={active ? "page" : undefined}
             >
               <span
                 className={cn(
-                  "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
-                  active ? "bg-primary text-primary-foreground shadow-sm shadow-primary/40" : "text-muted-foreground",
+                  "flex h-8 w-14 items-center justify-center rounded-full border transition-colors",
+                  active
+                    ? "border-[#c2185b] bg-[#ff1e7a] text-white dark:border-amber-300 dark:bg-amber-400 dark:text-slate-950"
+                    : "border-transparent text-[#7a3b55] hover:text-[#c2185b] dark:text-sky-200/65 dark:hover:text-sky-100",
                 )}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
@@ -74,7 +72,9 @@ function TabBar() {
               <span
                 className={cn(
                   "text-[10px] font-semibold leading-none transition-colors",
-                  active ? "text-foreground" : "text-muted-foreground",
+                  active
+                    ? "text-[#c2185b] dark:text-amber-300"
+                    : "text-[#7a3b55] dark:text-sky-200/65",
                 )}
               >
                 {tab.label}

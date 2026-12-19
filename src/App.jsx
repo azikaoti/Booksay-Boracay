@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   createRootRoute,
   createRoute,
@@ -35,6 +36,7 @@ import Reading from "@/pages/Reading";
 import PassagePage from "@/pages/PassagePage";
 import Settings from "@/pages/Settings";
 import Shop from "@/pages/Shop";
+import IntroWave from "@/components/IntroWave";
 
 const queryClient = new QueryClient();
 
@@ -228,10 +230,15 @@ const routeTree = rootRoute.addChildren([
 const router = createRouter({ routeTree });
 
 export default function App() {
+  useEffect(() => {
+    const saved = window.localStorage.getItem("sb-theme") === "dark";
+    document.documentElement.classList.toggle("dark", saved);
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <ProgressProvider>
         <SessionTimerProvider>
+          <IntroWave />
           <RouterProvider router={router} />
         </SessionTimerProvider>
       </ProgressProvider>

@@ -131,9 +131,15 @@ function normalizeTopics(list) {
 function normalizePlayerState(rawState) {
   const base = DEFAULT_PLAYER_STATE;
   const rawProfile = rawState?.profile || {};
-  const shopXp = readShopXp();
   const baseXp = Math.max(0, Number(rawProfile.xp) || 0);
-  const resolvedXp = typeof rawProfile.xp === "number" ? baseXp : (shopXp !== null ? shopXp : 0);
+  const hasExistingProgress =
+    (Array.isArray(rawState?.attempts) && rawState.attempts.length > 0) ||
+    (Number(rawProfile.streak) || 0) > 0 ||
+    (Number(rawProfile.quizzes_taken) || 0) > 0 ||
+    (Number(rawProfile.focus_minutes) || 0) > 0 ||
+    (Number(rawProfile.cards_mastered) || 0) > 0 ||
+    (Array.isArray(rawState?.quests) && rawState.quests.some((q) => (Number(q.progress) || 0) > 0));
+  const resolvedXp = hasExistingProgress ? baseXp : 0;
 
   const rawQuests = Array.isArray(rawState?.quests) && rawState.quests.length ? rawState.quests : base.quests;
   const quests = rawQuests.map((q) => {

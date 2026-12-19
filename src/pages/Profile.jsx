@@ -27,6 +27,9 @@ import {
   simulateNextDayStreak,
 } from "@/data/progressStore";
 import { cn } from "@/lib/utils";
+import PageBubbles from "@/components/PageBubbles";
+import MinimalStarDots from "@/components/MinimalStarDots";
+import AppBubblesOverlay from "@/components/AppBubblesOverlay";
 
 function compressPhotoFile(file, maxSize = 256) {
   return new Promise((resolve, reject) => {
@@ -143,7 +146,10 @@ export default function Profile() {
   ];
 
   return (
-    <div className="sb-rise pb-8">
+    <div className="sb-rise min-h-full bg-[#fff0f6] pb-8 dark:bg-[#050f29]">
+      <MinimalStarDots />
+      <PageBubbles />
+      <AppBubblesOverlay />
       <PageHeader
         title="Profile"
         subtitle="Your progress so far"
@@ -154,33 +160,37 @@ export default function Profile() {
               <button
                 type="button"
                 aria-label="Edit profile"
-                className="sb-press grid h-9 w-9 place-items-center rounded-full border border-border bg-card"
+                className="sb-press grid h-9 w-9 place-items-center rounded-full border border-pink-300 bg-[#ffd4e5] text-[#c2185b] dark:border-amber-300/30 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:text-amber-300"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
             </DialogTrigger>
-            <DialogContent className="max-w-[340px] rounded-[28px]">
+            <DialogContent className="max-w-[340px] rounded-[24px] border-pink-300 bg-[#fff5f9] dark:border-sky-400/25 dark:bg-[#07163a]">
               <DialogHeader>
                 <DialogTitle className="text-left text-base">Edit profile</DialogTitle>
               </DialogHeader>
               <div className="space-y-2.5">
                 <div>
                   <Label className="text-[11px]">Display name</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 h-9 rounded-xl" />
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="mt-1 h-9 rounded-xl border-pink-300 bg-white dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50"
+                  />
                 </div>
                 <div>
                   <Label className="text-[11px]">Title</Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-1 h-9 rounded-xl"
+                    className="mt-1 h-9 rounded-xl border-pink-300 bg-white dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50"
                     placeholder="Curious Explorer"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Label className="text-[11px]">Avatar or photo</Label>
-                    <label className="sb-press cursor-pointer rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground">
+                    <label className="sb-press cursor-pointer rounded-full border border-pink-300 bg-[#ffd4e5] px-2.5 py-1 text-[10px] font-bold text-[#c2185b] dark:border-amber-300/30 dark:bg-[#0c2661] dark:text-amber-300">
                       Upload photo
                       <input
                         type="file"
@@ -209,7 +219,9 @@ export default function Profile() {
                         onClick={() => setAvatar(a)}
                         className={cn(
                           "grid h-9 place-items-center rounded-xl border text-lg",
-                          avatar === a ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground",
+                          avatar === a
+                            ? "border-[#c2185b] bg-[#ff1e7a] text-white dark:border-amber-300 dark:bg-amber-400 dark:text-slate-950"
+                            : "border-pink-300 bg-white text-foreground dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:text-sky-100",
                         )}
                       >
                         <Glyph value={a} className="h-4 w-4" />
@@ -221,7 +233,7 @@ export default function Profile() {
                   type="button"
                   onClick={save}
                   disabled={saving}
-                  className="sb-press w-full rounded-2xl bg-primary py-2.5 text-[13px] font-bold text-primary-foreground disabled:opacity-50"
+                  className="sb-press w-full rounded-2xl border border-[#b0124d] bg-[#ff1e7a] py-2.5 text-[13px] font-bold text-white disabled:opacity-50 dark:border-amber-300 dark:bg-amber-400 dark:text-slate-950"
                 >
                   Save changes
                 </button>
@@ -236,26 +248,36 @@ export default function Profile() {
           <StudentSignInCard onSessionChange={() => setPlayerState(loadPlayerState())} />
         </div>
 
-        <div className="rounded-[28px] border border-border bg-card p-5 text-center">
-          <div className="mx-auto grid h-20 w-20 place-items-center rounded-[28px] bg-secondary text-primary ring-1 ring-border">
+        <div className="relative overflow-hidden rounded-[24px] border border-amber-300/75 bg-gradient-to-br from-[#d91468] via-[#a81154] to-[#6e0b43] p-5 text-center text-white shadow-[0_14px_30px_-14px_rgba(217,20,104,0.8),inset_0_1px_0_rgba(255,255,255,0.4)] dark:border-sky-400/22 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_12%,rgba(253,224,71,0.22),rgba(255,255,255,0.12)_45%,transparent_72%)] dark:bg-none"
+          />
+          <div className="relative z-10 mx-auto grid h-20 w-20 place-items-center rounded-[24px] border border-amber-200/75 bg-gradient-to-br from-[#780836] to-[#4b0522] text-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.35)] dark:border-sky-400/35 dark:bg-gradient-to-br dark:from-[#0f357a] dark:to-[#081d4a] dark:text-sky-200 dark:shadow-[0_0_16px_rgba(56,189,248,0.28)]">
             <Glyph value={profile.avatar} className="h-9 w-9" />
           </div>
-          <h2 className="mt-3 text-lg font-bold">{profile.display_name}</h2>
-          <p className="text-[11.5px] font-medium text-primary">{profile.title}</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <h2 className="relative z-10 mt-3 text-lg font-bold text-white dark:text-sky-50">{profile.display_name}</h2>
+          <p className="relative z-10 text-[11.5px] font-semibold text-amber-200 dark:text-amber-300">{profile.title}</p>
+          <p className="relative z-10 mt-1 text-[11px] text-pink-100/90 dark:text-sky-200/70">
             Level {level} · {xp} XP total
           </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${levelPct}%` }} />
+          <div className="relative z-10 mt-3 h-2.5 overflow-hidden rounded-full border border-amber-200/60 bg-[#470521]/85 p-[1px] dark:border-sky-300/25 dark:bg-sky-950">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 shadow-[0_0_10px_rgba(253,224,71,0.7)] transition-all duration-300 dark:bg-amber-400 dark:shadow-none"
+              style={{ width: `${levelPct}%` }}
+            />
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-4 gap-2">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-[18px] border border-border bg-card p-2.5 text-center">
-              <s.icon className="mx-auto h-3.5 w-3.5 text-primary" />
-              <p className="mt-1 truncate text-[12px] font-bold">{s.value}</p>
-              <p className="text-[8.5px] uppercase tracking-wide text-muted-foreground">{s.label}</p>
+            <div
+              key={s.label}
+              className="rounded-[18px] border border-amber-300/65 bg-gradient-to-br from-[#c91463] to-[#87104b] p-2.5 text-center text-white shadow-[0_8px_18px_-12px_rgba(201,20,99,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none"
+            >
+              <s.icon className="mx-auto h-3.5 w-3.5 text-amber-300 dark:text-amber-300" />
+              <p className="mt-1 truncate text-[12px] font-bold text-white dark:text-sky-50">{s.value}</p>
+              <p className="text-[8.5px] uppercase tracking-wide text-amber-100/85 dark:text-sky-200/70">{s.label}</p>
             </div>
           ))}
         </div>
@@ -269,13 +291,25 @@ export default function Profile() {
               <div
                 key={badge.key}
                 className={cn(
-                  "rounded-[18px] border p-2 text-center transition-colors",
-                  earned ? "border-primary/40 bg-primary/5" : "border-dashed border-border bg-card/50 opacity-60",
+                  "rounded-[18px] border p-2 text-center transition-all",
+                  earned
+                    ? "border-amber-200/85 bg-gradient-to-br from-[#d91468] to-[#7c0b43] text-white shadow-[0_0_16px_-4px_rgba(251,191,36,0.55)] dark:border-amber-300/35 dark:bg-[#0c2661]"
+                    : "border-dashed border-pink-300/90 bg-gradient-to-br from-[#fff5f9] to-[#ffe4ef] text-[#7c1d4c] opacity-80 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50/60",
                 )}
               >
-                <badge.icon className={cn("mx-auto h-4 w-4", earned ? "text-primary" : "text-muted-foreground")} />
+                <badge.icon
+                  className={cn(
+                    "mx-auto h-4 w-4",
+                    earned ? "text-amber-300" : "text-[#c2185b]/70 dark:text-sky-300/70",
+                  )}
+                />
                 <p className="mt-0.5 text-[8.5px] font-bold leading-tight">{badge.label}</p>
-                <p className="mt-0.5 text-[8px] font-semibold tabular-nums text-muted-foreground">
+                <p
+                  className={cn(
+                    "mt-0.5 text-[8px] font-semibold tabular-nums",
+                    earned ? "text-amber-200 dark:text-amber-300" : "text-[#8e2458]/75 dark:text-sky-200/70",
+                  )}
+                >
                   {cur}/{badge.target}
                 </p>
               </div>
@@ -285,25 +319,32 @@ export default function Profile() {
 
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-[13px] font-bold">Recent quizzes</h2>
-          <Link to="/practice" className="text-[11px] font-semibold text-primary">
+          <Link to="/practice" className="text-[11px] font-semibold text-[#c2185b] dark:text-amber-300">
             Practice
           </Link>
         </div>
         <div className="mt-2 space-y-1.5">
           {attempts.map((a) => (
-            <div key={a.id} className="flex items-center gap-2.5 rounded-2xl border border-border bg-card p-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-secondary text-[11px] font-bold">{a.percent}%</span>
+            <div
+              key={a.id}
+              className="flex items-center gap-2.5 rounded-2xl border border-amber-300/65 bg-gradient-to-r from-[#c91463] via-[#9e1254] to-[#6d0d46] p-2.5 text-white shadow-[0_8px_18px_-12px_rgba(201,20,99,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-xl border border-amber-200/70 bg-gradient-to-br from-amber-300 to-yellow-200 text-[11px] font-extrabold text-[#470623] dark:border-amber-300/30 dark:bg-[#0c2661] dark:text-amber-300">
+                {a.percent}%
+              </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] font-semibold">{a.quiz_title}</p>
-                <p className="text-[9.5px] text-muted-foreground">
+                <p className="truncate text-[12px] font-semibold text-white dark:text-sky-50">{a.quiz_title}</p>
+                <p className="text-[9.5px] text-pink-100/85 dark:text-sky-200/70">
                   {a.correct}/{a.total} correct · {prettyDate(a.created_date)}
                 </p>
               </div>
-              <span className="shrink-0 text-[10.5px] font-bold text-primary">+{a.xp_earned}</span>
+              <span className="shrink-0 rounded-full border border-amber-200/50 bg-amber-300/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-200 dark:text-amber-300">
+                +{a.xp_earned}
+              </span>
             </div>
           ))}
           {attempts.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border p-3 text-center text-[11px] text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-pink-300 bg-white/70 p-3 text-center text-[11px] text-muted-foreground dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50/60">
               No quizzes yet. Finish a lesson to start your record.
             </p>
           ) : null}
@@ -313,11 +354,27 @@ export default function Profile() {
           {[
             { label: "Cards mastered", value: profile.cards_mastered || 0 },
             { label: "Focus minutes", value: profile.focus_minutes || 0 },
-            { label: "Best streak", value: `${profile.best_streak || 0}d`, onClick: () => { const next = simulateNextDayStreak(); setPlayerState(next); toast.success(`Streak advanced to ${next.profile.streak}d`); } },
+            {
+              label: "Best streak",
+              value: `${profile.best_streak || 0}d`,
+              onClick: () => {
+                const next = simulateNextDayStreak();
+                setPlayerState(next);
+                toast.success(`Streak advanced to ${next.profile.streak}d`);
+              },
+            },
           ].map((s) => (
-            <div key={s.label} onClick={s.onClick} role={s.onClick ? "button" : undefined} className={cn("rounded-[18px] bg-secondary/60 p-2.5 text-center", s.onClick && "sb-press cursor-pointer")}>
-              <p className="text-[13px] font-bold">{s.value}</p>
-              <p className="text-[8.5px] uppercase tracking-wide text-muted-foreground">{s.label}</p>
+            <div
+              key={s.label}
+              onClick={s.onClick}
+              role={s.onClick ? "button" : undefined}
+              className={cn(
+                "rounded-[18px] border border-amber-300/65 bg-gradient-to-br from-[#b5145b] to-[#6e0b43] p-2.5 text-center text-white shadow-[0_8px_18px_-12px_rgba(181,20,91,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none",
+                s.onClick && "sb-press cursor-pointer",
+              )}
+            >
+              <p className="text-[13px] font-bold text-white dark:text-sky-50">{s.value}</p>
+              <p className="text-[8.5px] uppercase tracking-wide text-amber-100/85 dark:text-sky-200/70">{s.label}</p>
             </div>
           ))}
         </div>

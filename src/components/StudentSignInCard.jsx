@@ -99,10 +99,10 @@ export default function StudentSignInCard({ onSessionChange }) {
   const canSyncGmail = syncStatus.online && syncStatus.configured && !isSyncing;
 
   return (
-    <div className="rounded-[24px] border border-border bg-card p-4 shadow-sm">
+    <div className="rounded-[24px] border border-border bg-card p-4 shadow-sm dark:border-sky-400/22 dark:bg-[radial-gradient(120%_100%_at_0%_0%,rgba(14,116,214,0.28)_0%,rgba(7,23,64,0.94)_55%,rgba(5,15,42,0.98)_100%)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-secondary text-primary">
+          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-secondary text-primary dark:bg-amber-400 dark:text-slate-950 dark:shadow-[0_0_16px_rgba(251,191,36,0.34)]">
             <UserCheck className="h-4 w-4" />
           </span>
           <div>
@@ -118,7 +118,7 @@ export default function StudentSignInCard({ onSessionChange }) {
           <button
             type="button"
             onClick={handleSignOut}
-            className="sb-press inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+            className="sb-press inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground dark:border-sky-400/20 dark:bg-[#05102b] dark:text-sky-200/75 dark:hover:border-amber-300/40 dark:hover:text-amber-300"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
@@ -134,7 +134,7 @@ export default function StudentSignInCard({ onSessionChange }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Mia Santos"
-            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary"
+            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary dark:border-sky-400/20 dark:bg-[#05102b] dark:text-sky-50 dark:focus:border-amber-400"
           />
         </div>
 
@@ -144,7 +144,7 @@ export default function StudentSignInCard({ onSessionChange }) {
             <select
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary dark:border-sky-400/20 dark:bg-[#05102b] dark:text-sky-50 dark:focus:border-amber-400"
             >
               {GRADE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -160,7 +160,7 @@ export default function StudentSignInCard({ onSessionChange }) {
               value={section}
               onChange={(e) => setSection(e.target.value)}
               placeholder="e.g. Boracay 9-A"
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary"
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-[12.5px] outline-none focus:border-primary dark:border-sky-400/20 dark:bg-[#05102b] dark:text-sky-50 dark:focus:border-amber-400"
             />
           </div>
         </div>
@@ -169,18 +169,18 @@ export default function StudentSignInCard({ onSessionChange }) {
 
         <button
           type="submit"
-          className="sb-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[12.5px] font-bold text-primary-foreground"
+          className="sb-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[12.5px] font-bold text-primary-foreground dark:bg-amber-400 dark:text-slate-950 dark:shadow-[0_0_18px_rgba(251,191,36,0.34)]"
         >
           <LogIn className="h-3.5 w-3.5" />
           {session ? "Update Student Sign In" : "Sign In as Student"}
         </button>
       </form>
 
-      <div className="mt-3.5 rounded-2xl border border-border bg-background/70 p-3">
+      <div className="mt-3.5 rounded-2xl border border-border bg-background/70 p-3 dark:border-sky-400/18 dark:bg-[#05102b]/80">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
             {syncStatus.online ? (
-              <Cloud className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <Cloud className="h-3.5 w-3.5 shrink-0 text-primary dark:text-amber-300" />
             ) : (
               <CloudOff className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             )}
@@ -202,7 +202,7 @@ export default function StudentSignInCard({ onSessionChange }) {
           type="button"
           onClick={handleGmailSync}
           disabled={!canSyncGmail}
-          className="sb-press mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="sb-press mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-[12px] font-semibold transition-colors hover:border-amber-300/45 disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-400/25 dark:bg-[#081a45] dark:text-sky-100"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
           {isSyncing ? "Syncing with Gmail..." : "Sync Progress with Gmail"}
