@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   createRootRoute,
   createRoute,
@@ -11,6 +11,7 @@ import { ProgressProvider } from "@/context/ProgressContext";
 import { SessionTimerProvider } from "@/context/SessionTimerContext";
 import AppShell from "@/components/AppShell";
 import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
+import SignInGate, { loadActiveAccount } from "@/components/SignInGate";
 import Home from "@/pages/Home";
 import Admin from "@/pages/Admin";
 import Decks from "@/pages/Decks";
@@ -36,7 +37,7 @@ import Reading from "@/pages/Reading";
 import PassagePage from "@/pages/PassagePage";
 import Settings from "@/pages/Settings";
 import Shop from "@/pages/Shop";
-import IntroWave from "@/components/IntroWave";
+import BrainBoost from "@/pages/BrainBoost";
 
 const queryClient = new QueryClient();
 
@@ -193,6 +194,12 @@ const settingsRoute = createRoute({
   component: () => <Settings />,
 });
 
+const boostRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/boost",
+  component: () => <BrainBoost />,
+});
+
 const shopRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/shop",
@@ -224,22 +231,27 @@ const routeTree = rootRoute.addChildren([
   readingRoute,
   readingPassageRoute,
   settingsRoute,
+  boostRoute,
   shopRoute,
 ]);
 
 const router = createRouter({ routeTree });
 
 export default function App() {
+  const [, setAccount] = useState(() => loadActiveAccount());
+
   useEffect(() => {
     const saved = window.localStorage.getItem("sb-theme") === "dark";
     document.documentElement.classList.toggle("dark", saved);
   }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ProgressProvider>
         <SessionTimerProvider>
-          <IntroWave />
-          <RouterProvider router={router} />
+          <SignInGate onSignedIn={setAccount}>
+            <RouterProvider router={router} />
+          </SignInGate>
         </SessionTimerProvider>
       </ProgressProvider>
     </QueryClientProvider>

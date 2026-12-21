@@ -61,15 +61,18 @@ export default function TopicList() {
   }, [grade, term]);
 
   return (
-    <div className="sb-rise pb-8">
+    <div
+      data-page="topic-list"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
       <PageHeader
         title={`Grade ${grade} · Term ${term}`}
         subtitle="Pick a lesson to read, watch, and practice"
         back={`/learn/${grade}`}
       />
 
-      <div className="px-5 pt-5">
-        <ol className="relative space-y-2.5 sb-stagger">
+      <div className="px-4 pt-5">
+        <ol className="sb-stagger relative space-y-2.5">
           {topics.map((t, index) => {
             const isDone = t.status === "completed";
             const statusLabel = isDone
@@ -81,32 +84,34 @@ export default function TopicList() {
             const body = (
               <div
                 className={cn(
-                  "flex items-center gap-3 rounded-[24px] border p-3.5 transition-colors",
+                  "flex items-center gap-3 rounded-[24px] border p-3.5 transition-all",
                   t.locked
-                    ? "border-dashed border-border bg-card/50 opacity-65"
+                    ? "border-dashed border-pink-200/80 bg-white/60 opacity-65 dark:border-slate-800 dark:bg-[#0c1d42]/50"
                     : isDone
-                      ? "border-primary/35 bg-primary/5 shadow-sm"
-                      : "border-border bg-card shadow-sm",
+                      ? "border-[#db1468]/45 bg-gradient-to-r from-white to-[#fff0f6] shadow-[0_8px_20px_-14px_rgba(219,20,104,0.45)] dark:border-amber-300/40 dark:bg-[#0c224f] dark:bg-none dark:shadow-none"
+                      : "border-pink-200/90 bg-white/95 shadow-[0_8px_20px_-14px_rgba(190,24,93,0.35)] hover:border-[#db1468]/60 dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none dark:hover:border-sky-500/50",
                 )}
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-secondary text-lg">
-                  {t.emoji || <BookOpen className="h-5 w-5 text-primary" />}
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-pink-200 bg-[#ffe4ef] text-lg text-[#831843] dark:border-slate-700 dark:bg-[#071633] dark:text-amber-300">
+                  {t.emoji || <BookOpen className="h-5 w-5 text-[#db1468] dark:text-amber-300" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#9e1254] dark:text-sky-300/80">
                     Lesson {index + 1}
                   </p>
-                  <p className="truncate text-[13.5px] font-bold">{t.title}</p>
-                  <p className="truncate text-[11px] text-muted-foreground">
+                  <p className="truncate text-[13.5px] font-extrabold text-[#3b0720] dark:text-slate-100">
+                    {t.title}
+                  </p>
+                  <p className="truncate text-[11px] font-medium text-[#831843] dark:text-slate-300/80">
                     {t.locked ? "Finish the lesson before this one" : statusLabel}
                   </p>
                 </div>
                 {t.locked ? (
-                  <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <Lock className="h-4 w-4 shrink-0 text-[#831843] dark:text-slate-500" />
                 ) : isDone ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#db1468] dark:text-amber-300" />
                 ) : (
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#9e1254] dark:text-sky-300/80" />
                 )}
               </div>
             );

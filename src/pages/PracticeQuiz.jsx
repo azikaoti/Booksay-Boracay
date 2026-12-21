@@ -9,6 +9,15 @@ import {
   recordPracticeResult,
 } from "@/data/progressStore";
 
+function shuffleList(items = []) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 const QUIZZES_BY_TOPIC = {
   "topic-1": {
     id: "topic-1",
@@ -67,21 +76,25 @@ const QUIZZES_BY_TOPIC = {
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
-    <div className="rounded-[26px] border border-border bg-card p-5 text-center shadow-sm" data-sb-day-hero="true">
-      <p className="text-3xl font-bold text-primary">{percent}%</p>
-      <p className="mt-1 text-xs font-semibold text-foreground">
-        {correct} of {total} correct · +{xp} XP · {streak} day streak
+    <div
+      className="rounded-[26px] border border-pink-200/90 bg-white/95 p-5 text-center shadow-[0_10px_24px_-14px_rgba(190,24,93,0.38)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none"
+      data-sb-day-hero="true"
+    >
+      <p className="text-3xl font-extrabold text-[#db1468] dark:text-amber-300">{percent}%</p>
+      <p className="mt-1 text-xs font-bold text-[#3b0720] dark:text-slate-100">
+        {correct} of {total} correct ·{" "}
+        <span className="text-[#db1468] dark:text-amber-300">+{xp} XP</span> · {streak} day streak
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
       >
         <RotateCcw className="h-4 w-4" /> Try again
       </button>
       <Link
         to="/practice"
-        className="mt-2 block rounded-2xl border border-border py-2.5 text-[12px] font-bold"
+        className="sb-press mt-2.5 block rounded-2xl border border-pink-200 bg-[#fff4f8] py-2.5 text-[12px] font-bold text-[#831843] hover:bg-pink-100/70 dark:border-slate-700 dark:bg-[#071633] dark:text-sky-200 dark:hover:bg-slate-800"
       >
         Back to practice
       </Link>
@@ -136,15 +149,18 @@ export default function PracticeQuiz() {
   };
 
   return (
-    <div className="pb-8">
+    <div
+      data-page="practice-quiz"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
       <PageHeader
         title={baseQuiz.title}
         subtitle={`Grade ${baseQuiz.grade} · Term ${baseQuiz.term}`}
-        back="/practice"
+        back="/boost"
         emoji={baseQuiz.emoji}
       />
 
-      <div className="px-5 pt-4">
+      <div className="px-4 pt-4">
         {result ? (
           <LocalQuizResult
             percent={result.percent}
@@ -160,19 +176,23 @@ export default function PracticeQuiz() {
         ) : started ? (
           <QuizRunner questions={baseQuiz.questions} onFinish={finish} />
         ) : (
-          <div className="rounded-[26px] border border-border bg-card p-5 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl bg-secondary text-2xl">
+          <div className="rounded-[26px] border border-pink-200/90 bg-white/95 p-5 text-center shadow-[0_10px_24px_-14px_rgba(190,24,93,0.38)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl border border-pink-200 bg-[#ffe4ef] text-2xl text-[#831843] dark:border-slate-700 dark:bg-[#071633] dark:text-amber-300">
               {baseQuiz.emoji}
             </div>
-            <h2 className="mt-3 text-[15px] font-bold">{baseQuiz.questions.length} questions</h2>
-            <p className="mx-auto mt-1.5 max-w-[270px] text-[12px] leading-relaxed text-muted-foreground">
+            <h2 className="mt-3 text-[15px] font-extrabold text-[#3b0720] dark:text-slate-100">
+              {baseQuiz.questions.length} questions
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-[270px] text-[12px] font-medium leading-relaxed text-[#831843] dark:text-slate-300/80">
               A quick check of what you have learned so far. No timer, take your time.
             </p>
-            <p className="mt-2 text-[11px] font-bold text-primary">Best so far: {best}%</p>
+            <span className="mt-3 inline-block rounded-full border border-pink-200 bg-[#fff4f8] px-3 py-1 text-[11px] font-extrabold text-[#db1468] dark:border-amber-300/30 dark:bg-[#071633] dark:text-amber-300">
+              Best so far: {best}%
+            </span>
             <button
               type="button"
               onClick={() => setStarted(true)}
-              className="sb-press mt-4 w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+              className="sb-press mt-4 w-full rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
             >
               Start quiz
             </button>

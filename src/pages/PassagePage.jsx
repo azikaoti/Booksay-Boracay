@@ -59,21 +59,25 @@ function getPassageById(passageId) {
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
-    <div className="rounded-[26px] border border-border bg-card p-5 text-center shadow-sm" data-sb-day-hero="true">
-      <p className="text-3xl font-bold text-primary">{percent}%</p>
-      <p className="mt-1 text-xs font-semibold text-foreground">
-        {correct} of {total} correct · +{xp} XP · {streak} day streak
+    <div
+      className="rounded-[26px] border border-pink-200/90 bg-white/95 p-5 text-center shadow-[0_10px_24px_-14px_rgba(190,24,93,0.38)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none"
+      data-sb-day-hero="true"
+    >
+      <p className="text-3xl font-extrabold text-[#db1468] dark:text-amber-300">{percent}%</p>
+      <p className="mt-1 text-xs font-bold text-[#3b0720] dark:text-slate-100">
+        {correct} of {total} correct ·{" "}
+        <span className="text-[#db1468] dark:text-amber-300">+{xp} XP</span> · {streak} day streak
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
       >
         <RotateCcw className="h-4 w-4" /> Try again
       </button>
       <Link
         to="/reading"
-        className="mt-2 block rounded-2xl border border-border py-2.5 text-[12px] font-bold"
+        className="sb-press mt-2.5 block rounded-2xl border border-pink-200 bg-[#fff4f8] py-2.5 text-[12px] font-bold text-[#831843] hover:bg-pink-100/70 dark:border-slate-700 dark:bg-[#071633] dark:text-sky-200 dark:hover:bg-slate-800"
       >
         Back to reading
       </Link>
@@ -120,17 +124,20 @@ export default function PassagePage() {
   };
 
   return (
-    <div className="pb-8">
+    <div
+      data-page="passage"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
       <PageHeader
         title={passage?.title || "Reading"}
         subtitle={passage?.subject || "Comprehension"}
-        back="/reading"
+        back="/boost"
         emoji={passage?.emoji}
       />
 
-      <div className="px-5 pt-4">
+      <div className="px-4 pt-4">
         {!passage ? (
-          <div className="h-48 animate-pulse rounded-[24px] bg-muted" />
+          <div className="h-48 animate-pulse rounded-[24px] border border-pink-200 bg-[#ffe4ef] dark:border-slate-800 dark:bg-[#0c1d42]" />
         ) : result ? (
           <LocalQuizResult
             percent={result.percent}
@@ -147,11 +154,11 @@ export default function PassagePage() {
           <QuizRunner questions={passage.questions || []} onFinish={finish} />
         ) : (
           <>
-            <article className="rounded-[24px] border border-border bg-card p-4">
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            <article className="rounded-[24px] border border-pink-200/90 bg-white/95 p-4.5 shadow-[0_8px_22px_-14px_rgba(190,24,93,0.35)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#9e1254] dark:text-amber-300">
                 {passage.level || "Easy"} · {passage.minutes || 3} min read
               </p>
-              <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-foreground/85">
+              <p className="mt-2.5 whitespace-pre-line text-[13px] leading-relaxed text-[#3b0720]/90 dark:text-slate-200">
                 {passage.body}
               </p>
             </article>
@@ -160,12 +167,12 @@ export default function PassagePage() {
               <button
                 type="button"
                 onClick={() => setStarted(true)}
-                className="sb-press mt-4 w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+                className="sb-press mt-4 w-full rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
               >
                 Answer {(passage.questions || []).length} questions
               </button>
             ) : (
-              <p className="mt-4 text-center text-[11px] text-muted-foreground">
+              <p className="mt-4 text-center text-[11px] font-medium text-[#831843] dark:text-slate-400">
                 No questions for this passage yet.
               </p>
             )}

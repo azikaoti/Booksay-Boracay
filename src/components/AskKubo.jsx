@@ -87,7 +87,7 @@ export default function AskKubo({ topic = "", context = "", trigger = null }) {
               type="button"
               onClick={ask}
               disabled={loading || !question.trim()}
-              className="sb-press mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 text-[13px] font-bold text-primary-foreground disabled:opacity-40"
+              className="sb-press mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] py-2.5 text-[13px] font-bold text-primary-foreground disabled:opacity-40"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {loading ? "Kubo is thinking..." : "Ask"}

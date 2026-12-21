@@ -149,21 +149,25 @@ function getModuleBundle(topicId) {
 
 function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
   return (
-    <div className="rounded-[26px] border border-border bg-card p-5 text-center shadow-sm" data-sb-day-hero="true">
-      <p className="text-3xl font-bold text-primary">{percent}%</p>
-      <p className="mt-1 text-xs font-semibold text-foreground">
-        {correct} of {total} correct · +{xp} XP · {streak} day streak
+    <div
+      className="rounded-[26px] border border-pink-200/90 bg-white/95 p-5 text-center shadow-[0_10px_24px_-14px_rgba(190,24,93,0.38)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none"
+      data-sb-day-hero="true"
+    >
+      <p className="text-3xl font-extrabold text-[#db1468] dark:text-amber-300">{percent}%</p>
+      <p className="mt-1 text-xs font-bold text-[#3b0720] dark:text-slate-100">
+        {correct} of {total} correct ·{" "}
+        <span className="text-[#db1468] dark:text-amber-300">+{xp} XP</span> · {streak} day streak
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+        className="sb-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
       >
         <RotateCcw className="h-4 w-4" /> Try again
       </button>
       <Link
-        to="/"
-        className="mt-2 block rounded-2xl border border-border py-2.5 text-[12px] font-bold"
+        to="/learn/$grade/$term"
+        className="sb-press mt-2.5 block rounded-2xl border border-pink-200 bg-[#fff4f8] py-2.5 text-[12px] font-bold text-[#831843] hover:bg-pink-100/70 dark:border-slate-700 dark:bg-[#071633] dark:text-sky-200 dark:hover:bg-slate-800"
       >
         Back to home
       </Link>
@@ -174,15 +178,17 @@ function LocalQuizResult({ percent, correct, total, xp, streak, onRetry }) {
 function LocalCelebration({ show, title, subtitle, onClose }) {
   if (!show) return null;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-      <div className="w-full max-w-[320px] rounded-[28px] border border-border bg-card p-6 text-center shadow-lg">
-        <PartyPopper className="mx-auto h-9 w-9 text-primary" />
-        <h3 className="mt-2 text-base font-bold">{title}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]">
+      <div className="w-full max-w-[320px] rounded-[28px] border border-pink-200 bg-white p-6 text-center text-[#3b0720] shadow-xl dark:border-slate-700 dark:bg-[#0c1d42] dark:text-slate-100 dark:shadow-none">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-pink-200 bg-[#ffe4ef] text-[#db1468] dark:border-amber-300/30 dark:bg-[#071633] dark:text-amber-300">
+          <PartyPopper className="h-6 w-6" />
+        </div>
+        <h3 className="mt-3 text-base font-extrabold">{title}</h3>
+        <p className="mt-1 text-xs font-medium text-[#831843] dark:text-slate-300/80">{subtitle}</p>
         <button
           type="button"
           onClick={onClose}
-          className="sb-press mt-4 w-full rounded-2xl bg-primary py-2.5 text-xs font-bold text-primary-foreground"
+          className="sb-press mt-4 w-full rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-2.5 text-xs font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
         >
           Keep going
         </button>
@@ -191,7 +197,7 @@ function LocalCelebration({ show, title, subtitle, onClose }) {
   );
 }
 
-function downloadModule(module) {
+function downloadModule(lessonModule) {
   const lines = [
     `${lessonModule.title} — Grade ${lessonModule.grade}, Term ${lessonModule.term}`,
     "",
@@ -213,7 +219,7 @@ function downloadModule(module) {
   URL.revokeObjectURL(url);
 }
 
-function getVideosStorageKey(module) {
+function getVideosStorageKey(lessonModule) {
   return `booksay_boracay_topic_videos_${lessonModule?.id || lessonModule?.title || "default"}`;
 }
 
@@ -281,7 +287,7 @@ export default function TopicPage() {
   const params = useParams({ strict: false });
   const data = getModuleBundle(params?.topicId);
   const lessonModule = data.module;
-  const videoStorageKey = getVideosStorageKey(module);
+  const videoStorageKey = getVideosStorageKey(lessonModule);
 
   const [deckFolder, setDeckFolder] = useState(DEFAULT_FOLDERS[0]);
   const [videos, setVideos] = useState(() => loadStoredVideos(videoStorageKey));
@@ -373,8 +379,20 @@ export default function TopicPage() {
     toast.success(`Saved ${cardsToSave.length} cards to ${deckFolder}`);
   };
 
+  const cardSurface =
+    "rounded-[24px] border border-pink-200/90 bg-white/95 p-4 text-[#3b0720] shadow-[0_8px_20px_-14px_rgba(190,24,93,0.35)] dark:border-slate-800 dark:bg-[#0c1d42] dark:text-slate-100 dark:shadow-none";
+
+  const pillSurface =
+    "border border-pink-200 bg-[#ffe4ef] text-[#831843] dark:border-slate-700 dark:bg-[#071633] dark:text-sky-200";
+
+  const primaryBtn =
+    "sb-press rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none";
+
   return (
-    <div className="pb-8">
+    <div
+      data-page="topic-page"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
       <PageHeader
         title={lessonModule.title}
         subtitle={`${lessonModule.subject || "Lesson"} · Grade ${lessonModule.grade} · Term ${lessonModule.term}`}
@@ -382,16 +400,18 @@ export default function TopicPage() {
         emoji={lessonModule.emoji}
       />
 
-      <div className="px-5 pt-4">
-        <div className="flex items-center gap-1 rounded-full bg-muted p-1">
+      <div className="px-4 pt-4">
+        <div className="flex items-center gap-1 rounded-full border border-pink-200 bg-[#ffe4ef] p-1 dark:border-slate-800 dark:bg-[#0c1d42]">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
               className={cn(
-                "sb-press flex-1 rounded-full py-1.5 text-[11.5px] font-bold transition-colors",
-                tab === t.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+                "sb-press flex-1 rounded-full py-1.5 text-[11.5px] font-extrabold transition-all",
+                tab === t.key
+                  ? "bg-white text-[#c91463] shadow-sm dark:bg-sky-500 dark:text-[#050e24]"
+                  : "text-[#831843] hover:text-[#3b0720] dark:text-sky-200/80 dark:hover:text-white",
               )}
             >
               {t.label}
@@ -401,13 +421,18 @@ export default function TopicPage() {
 
         {tab === "read" ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-[24px] border border-border bg-card p-4">
-              <p className="text-[12.5px] leading-relaxed text-foreground/90">{lessonModule.description}</p>
+            <div className={cardSurface}>
+              <p className="text-[12.5px] leading-relaxed text-[#3b0720]/90 dark:text-slate-200">
+                {lessonModule.description}
+              </p>
               <div className="mt-3 flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => downloadModule(module)}
-                  className="sb-press inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-bold text-secondary-foreground"
+                  onClick={() => downloadModule(lessonModule)}
+                  className={cn(
+                    "sb-press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold hover:bg-pink-100 dark:hover:bg-slate-800",
+                    pillSurface,
+                  )}
                 >
                   <Download className="h-3.5 w-3.5" /> Download module
                 </button>
@@ -415,37 +440,42 @@ export default function TopicPage() {
             </div>
 
             {(lessonModule.lessons || []).map((lesson, i) => (
-              <article key={lesson.id || i} className="rounded-[24px] border border-border bg-card p-4">
+              <article key={lesson.id || i} className={cardSurface}>
                 <div className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 place-items-center rounded-lg bg-primary/12 text-[11px] font-bold text-primary">
+                  <span className="grid h-6 w-6 place-items-center rounded-lg border border-pink-200 bg-[#ffe4ef] text-[11px] font-extrabold text-[#db1468] dark:border-slate-700 dark:bg-[#071633] dark:text-amber-300">
                     {i + 1}
                   </span>
-                  <h2 className="text-[13.5px] font-bold">{lesson.title}</h2>
+                  <h2 className="text-[13.5px] font-extrabold">{lesson.title}</h2>
                 </div>
-                <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-foreground/85">
+                <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-[#3b0720]/85 dark:text-slate-200/90">
                   {lesson.content}
                 </p>
               </article>
             ))}
 
-            <div className="rounded-[24px] border border-border bg-card p-4 space-y-3">
+            <div className={cn(cardSurface, "space-y-3")}>
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold">
-                  <Film className="h-4 w-4 text-primary" /> Learning videos
+                <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold">
+                  <Film className="h-4 w-4 text-[#db1468] dark:text-amber-300" /> Learning videos
                 </h2>
-                <span className="text-[10.5px] font-semibold text-muted-foreground">
+                <span className="text-[10.5px] font-bold text-[#831843] dark:text-sky-200/75">
                   {videos.length} {videos.length === 1 ? "video" : "videos"}
                 </span>
               </div>
 
-              <form onSubmit={handleAddVideo} className="space-y-2 rounded-2xl bg-secondary/50 p-3">
-                <p className="text-[11px] font-bold text-foreground">Add a video link (MP4, WebM, or YouTube)</p>
+              <form
+                onSubmit={handleAddVideo}
+                className="space-y-2 rounded-2xl border border-pink-200/80 bg-[#fff4f8] p-3 dark:border-slate-800 dark:bg-[#071633]"
+              >
+                <p className="text-[11px] font-bold text-[#3b0720] dark:text-slate-100">
+                  Add a video link (MP4, WebM, or YouTube)
+                </p>
                 <input
                   type="text"
                   value={videoTitle}
                   onChange={(e) => setVideoTitle(e.target.value)}
                   placeholder="Video title (optional)"
-                  className="h-8 w-full rounded-xl border border-border bg-background px-2.5 text-[11.5px] outline-none"
+                  className="h-8 w-full rounded-xl border border-pink-200 bg-white px-2.5 text-[11.5px] text-[#3b0720] placeholder:text-pink-300 outline-none focus:border-[#db1468] dark:border-slate-700 dark:bg-[#0c1d42] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400"
                 />
                 <div className="flex gap-2">
                   <input
@@ -453,12 +483,12 @@ export default function TopicPage() {
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
                     placeholder="https://... (video link)"
-                    className="h-8 min-w-0 flex-1 rounded-xl border border-border bg-background px-2.5 text-[11.5px] outline-none"
+                    className="h-8 min-w-0 flex-1 rounded-xl border border-pink-200 bg-white px-2.5 text-[11.5px] text-[#3b0720] placeholder:text-pink-300 outline-none focus:border-[#db1468] dark:border-slate-700 dark:bg-[#0c1d42] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400"
                   />
                   <button
                     type="submit"
                     disabled={!videoUrl.trim()}
-                    className="sb-press shrink-0 rounded-xl bg-primary px-3 text-[11px] font-bold text-primary-foreground disabled:opacity-40"
+                    className={cn("px-3 text-[11px] font-extrabold disabled:opacity-40", primaryBtn)}
                   >
                     Add
                   </button>
@@ -466,7 +496,7 @@ export default function TopicPage() {
               </form>
 
               {videos.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border p-3 text-center text-[11.5px] text-muted-foreground">
+                <p className="rounded-2xl border border-dashed border-pink-300/80 bg-[#fff8fb] p-3 text-center text-[11.5px] font-medium text-[#831843] dark:border-slate-700 dark:bg-[#071633]/60 dark:text-slate-300">
                   No videos linked to this lesson yet. Paste a link above to watch or save it.
                 </p>
               ) : (
@@ -476,24 +506,35 @@ export default function TopicPage() {
                     const embedSrc = getEmbedUrl(vid.url);
                     const directFile = isDirectVideoFile(vid.url);
                     return (
-                      <div key={vid.id} className="rounded-2xl border border-border bg-background/70 p-3 space-y-2">
+                      <div
+                        key={vid.id}
+                        className="space-y-2 rounded-2xl border border-pink-200/80 bg-[#fff8fb] p-3 dark:border-slate-800 dark:bg-[#071633]"
+                      >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12px] font-bold">{vid.title}</p>
-                            <p className="truncate text-[10.5px] text-muted-foreground">{vid.url}</p>
+                            <p className="truncate text-[12px] font-extrabold">{vid.title}</p>
+                            <p className="truncate text-[10.5px] text-[#831843] dark:text-slate-400">
+                              {vid.url}
+                            </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setActiveVideoId(isOpen ? null : vid.id)}
-                              className="sb-press inline-flex items-center gap-1 rounded-xl bg-primary px-2.5 py-1.5 text-[10.5px] font-bold text-primary-foreground"
+                              className={cn(
+                                "inline-flex items-center gap-1 px-2.5 py-1.5 text-[10.5px] font-extrabold",
+                                primaryBtn,
+                              )}
                             >
                               <Play className="h-3 w-3" /> {isOpen ? "Hide" : "Watch"}
                             </button>
                             <button
                               type="button"
                               onClick={() => downloadVideoOrGuide(vid, lessonModule.title)}
-                              className="sb-press inline-flex items-center gap-1 rounded-xl bg-secondary px-2.5 py-1.5 text-[10.5px] font-bold text-secondary-foreground"
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10.5px] font-bold hover:bg-pink-100 dark:hover:bg-slate-800",
+                                pillSurface,
+                              )}
                               title="Download video or link sheet"
                             >
                               <Download className="h-3 w-3" />
@@ -502,7 +543,7 @@ export default function TopicPage() {
                         </div>
 
                         {isOpen ? (
-                          <div className="overflow-hidden rounded-xl border border-border bg-black">
+                          <div className="overflow-hidden rounded-xl border border-pink-200 bg-black dark:border-slate-700">
                             {embedSrc ? (
                               <iframe
                                 src={embedSrc}
@@ -514,15 +555,18 @@ export default function TopicPage() {
                             ) : directFile ? (
                               <video src={vid.url} controls className="aspect-video w-full" />
                             ) : (
-                              <div className="bg-card p-3 text-center space-y-2">
-                                <p className="text-[11px] text-muted-foreground">
+                              <div className="space-y-2 bg-white p-3 text-center dark:bg-[#0c1d42]">
+                                <p className="text-[11px] text-[#831843] dark:text-slate-300">
                                   This link opens directly in an external player or browser.
                                 </p>
                                 <a
                                   href={vid.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground"
+                                  className={cn(
+                                    "inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-extrabold",
+                                    primaryBtn,
+                                  )}
                                 >
                                   <Link2 className="h-3.5 w-3.5" /> Open video link
                                 </a>
@@ -540,7 +584,7 @@ export default function TopicPage() {
             <button
               type="button"
               onClick={() => setTab("summary")}
-              className="sb-press w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+              className={cn("w-full py-3 text-[13px] font-extrabold", primaryBtn)}
             >
               Got it — show the summary
             </button>
@@ -549,40 +593,43 @@ export default function TopicPage() {
 
         {tab === "summary" ? (
           <div className="mt-4 space-y-3">
-            <div className="rounded-[24px] border border-border bg-card p-4">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold">
-                <Sparkles className="h-4 w-4 text-primary" /> Key points
+            <div className={cardSurface}>
+              <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold">
+                <Sparkles className="h-4 w-4 text-[#db1468] dark:text-amber-300" /> Key points
               </h2>
               <ul className="mt-2.5 space-y-2">
                 {(lessonModule.key_points || []).map((point, i) => (
                   <li key={i} className="flex gap-2 text-[12.5px] leading-relaxed">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span className="text-foreground/85">{point}</span>
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#db1468] dark:text-amber-300" />
+                    <span className="text-[#3b0720]/90 dark:text-slate-200">{point}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
             {(lessonModule.flashcards || []).length ? (
-              <div className="rounded-[24px] border border-border bg-card p-4">
-                <h2 className="text-[13.5px] font-bold">Quick cards</h2>
+              <div className={cardSurface}>
+                <h2 className="text-[13.5px] font-extrabold">Quick cards</h2>
                 <div className="mt-2 space-y-1.5">
                   {(lessonModule.flashcards || []).slice(0, 4).map((c) => (
-                    <div key={c.id} className="rounded-xl bg-secondary/60 px-3 py-2">
-                      <p className="text-[12px] font-semibold">{c.front}</p>
-                      <p className="text-[11px] text-muted-foreground">{c.back}</p>
+                    <div
+                      key={c.id}
+                      className="rounded-xl border border-pink-200/80 bg-[#fff4f8] px-3 py-2 text-[#3b0720] dark:border-slate-800 dark:bg-[#071633] dark:text-slate-100"
+                    >
+                      <p className="text-[12px] font-bold">{c.front}</p>
+                      <p className="text-[11px] text-[#831843] dark:text-slate-300/80">{c.back}</p>
                     </div>
                   ))}
                 </div>
 
-                <label className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-secondary/60 px-3 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-foreground">
-                    <FolderOpen className="h-3.5 w-3.5 text-primary" /> Folder
+                <label className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-pink-200/80 bg-[#fff4f8] px-3 py-2 text-[#3b0720] dark:border-slate-800 dark:bg-[#071633] dark:text-slate-100">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold">
+                    <FolderOpen className="h-3.5 w-3.5 text-[#db1468] dark:text-amber-300" /> Folder
                   </span>
                   <select
                     value={deckFolder}
                     onChange={(e) => setDeckFolder(e.target.value)}
-                    className="max-w-[190px] truncate rounded-lg border border-border bg-background px-2 py-1 text-[11px] font-semibold outline-none"
+                    className="max-w-[190px] truncate rounded-lg border border-pink-200 bg-white px-2 py-1 text-[11px] font-bold text-[#831843] outline-none dark:border-slate-700 dark:bg-[#0c1d42] dark:text-sky-200"
                   >
                     {DEFAULT_FOLDERS.map((f) => (
                       <option key={f} value={f}>
@@ -595,7 +642,10 @@ export default function TopicPage() {
                 <button
                   type="button"
                   onClick={handleSaveDeck}
-                  className="sb-press mt-2.5 w-full rounded-2xl bg-secondary py-2.5 text-[12px] font-bold text-secondary-foreground"
+                  className={cn(
+                    "mt-2.5 w-full py-2.5 text-[12px] font-extrabold hover:bg-pink-100 dark:hover:bg-slate-800",
+                    pillSurface,
+                  )}
                 >
                   Save these as a deck
                 </button>
@@ -605,14 +655,14 @@ export default function TopicPage() {
             <button
               type="button"
               onClick={() => setTab("notes")}
-              className="sb-press w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+              className={cn("w-full py-3 text-[13px] font-extrabold", primaryBtn)}
             >
               Write my fun notes
             </button>
           </div>
         ) : null}
 
-        {tab === "notes" ? <NotesTab module={module} /> : null}
+        {tab === "notes" ? <NotesTab lessonModule={lessonModule} cardSurface={cardSurface} pillSurface={pillSurface} primaryBtn={primaryBtn} /> : null}
 
         {tab === "practice" ? (
           <div className="mt-4">
@@ -631,16 +681,16 @@ export default function TopicPage() {
             ) : quizMode ? (
               <QuizRunner questions={lessonModule.quiz || []} onFinish={finishQuiz} />
             ) : (
-              <div className="rounded-[26px] border border-border bg-card p-5 text-center">
-                <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl bg-secondary text-primary">
+              <div className={cn(cardSurface, "p-5 text-center")}>
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl border border-pink-200 bg-[#ffe4ef] text-[#db1468] dark:border-slate-700 dark:bg-[#071633] dark:text-amber-300">
                   <Target className="h-6 w-6" />
                 </div>
-                <h2 className="mt-3 text-[15px] font-bold">Lesson practice</h2>
-                <p className="mx-auto mt-1.5 max-w-[260px] text-[12px] leading-relaxed text-muted-foreground">
+                <h2 className="mt-3 text-[15px] font-extrabold">Lesson practice</h2>
+                <p className="mx-auto mt-1.5 max-w-[260px] text-[12px] font-medium leading-relaxed text-[#831843] dark:text-slate-300/80">
                   {(lessonModule.quiz || []).length} questions. Score 60% or more to finish the lesson and unlock the next one.
                 </p>
                 {(loadLessonProgress()[lessonModule.id]?.quiz_percent || data.progress?.quiz_percent) ? (
-                  <p className="mt-2 text-[11px] font-bold text-primary">
+                  <p className="mt-2 text-[11px] font-extrabold text-[#db1468] dark:text-amber-300">
                     Best so far: {data.progress.quiz_percent}%
                   </p>
                 ) : null}
@@ -648,7 +698,10 @@ export default function TopicPage() {
                   type="button"
                   onClick={() => setQuizMode(true)}
                   disabled={(lessonModule.quiz || []).length === 0}
-                  className="sb-press mt-4 w-full rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground disabled:opacity-40"
+                  className={cn(
+                    "mt-4 w-full py-3 text-[13px] font-extrabold disabled:opacity-40",
+                    primaryBtn,
+                  )}
                 >
                   {(lessonModule.quiz || []).length ? "Start practice quiz" : "No quiz yet"}
                 </button>
@@ -668,7 +721,7 @@ export default function TopicPage() {
   );
 }
 
-function NotesTab({ module }) {
+function NotesTab({ lessonModule, cardSurface, pillSurface, primaryBtn }) {
   const storageKey = `booksay_boracay_topic_notes_${lessonModule?.id || lessonModule?.title || "default"}`;
   const readNotes = () => {
     if (typeof window === "undefined") return [];
@@ -712,11 +765,11 @@ function NotesTab({ module }) {
 
   return (
     <div className="mt-4 space-y-3">
-      <div className="rounded-[24px] border border-border bg-card p-4">
-        <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold">
-          <Wand2 className="h-4 w-4 text-primary" /> Notes that are actually fun
+      <div className={cardSurface}>
+        <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold">
+          <Wand2 className="h-4 w-4 text-[#db1468] dark:text-amber-300" /> Notes that are actually fun
         </h2>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+        <p className="mt-1 text-[11.5px] font-medium leading-relaxed text-[#831843] dark:text-slate-300/80">
           Write it your way. Pick a prompt, use your own words, keep it short.
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -725,7 +778,10 @@ function NotesTab({ module }) {
               key={p}
               type="button"
               onClick={() => setText((t) => (t ? `${t}\n\n${p}: ` : `${p}: `))}
-              className="sb-press rounded-full bg-secondary px-2.5 py-1 text-[10.5px] font-semibold text-secondary-foreground"
+              className={cn(
+                "sb-press rounded-full px-2.5 py-1 text-[10.5px] font-bold hover:bg-pink-100 dark:hover:bg-slate-800",
+                pillSurface,
+              )}
             >
               {p}
             </button>
@@ -736,13 +792,16 @@ function NotesTab({ module }) {
           onChange={(e) => setText(e.target.value)}
           rows={5}
           placeholder={`Write your takeaway for ${lessonModule.title}…`}
-          className="mt-2.5 w-full resize-none rounded-2xl border border-border bg-background p-3 text-[12.5px] leading-relaxed outline-none focus:ring-2 focus:ring-ring/40"
+          className="mt-2.5 w-full resize-none rounded-2xl border border-pink-200 bg-[#fff8fb] p-3 text-[12.5px] leading-relaxed text-[#3b0720] placeholder:text-pink-300 outline-none focus:ring-2 focus:ring-[#db1468] dark:border-slate-700 dark:bg-[#071633] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-sky-400"
         />
         <button
           type="button"
           onClick={save}
           disabled={saving || !text.trim()}
-          className="sb-press mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 text-[12.5px] font-bold text-primary-foreground disabled:opacity-40"
+          className={cn(
+            "mt-2 flex w-full items-center justify-center gap-2 py-2.5 text-[12.5px] font-extrabold disabled:opacity-40",
+            primaryBtn,
+          )}
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Save my notes
@@ -751,10 +810,14 @@ function NotesTab({ module }) {
 
       {notes.length ? (
         <div className="space-y-2">
-          <h3 className="text-[12px] font-bold text-muted-foreground">Saved for this lesson</h3>
+          <h3 className="px-1 text-[12px] font-extrabold text-[#831843] dark:text-slate-200">
+            Saved for this lesson
+          </h3>
           {notes.map((n) => (
-            <div key={n.id} className="rounded-[20px] border border-border bg-card p-3.5">
-              <p className="whitespace-pre-line text-[12px] leading-relaxed text-foreground/85">{n.body}</p>
+            <div key={n.id} className={cardSurface}>
+              <p className="whitespace-pre-line text-[12px] leading-relaxed text-[#3b0720]/90 dark:text-slate-200">
+                {n.body}
+              </p>
             </div>
           ))}
         </div>

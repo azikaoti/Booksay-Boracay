@@ -2,6 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { Sparkles, Target } from "lucide-react";
 import Kubo from "@/components/Kubo";
 
+function shuffleList(items = []) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+
 export default function GameResult({ title = "Round complete", score = 0, xp = 0, accuracy = null, best = null, onReplay, backTo = "/games" }) {
   return (
     <div className="sb-pop rounded-[28px] border border-border bg-card p-6 text-center">
@@ -30,7 +40,7 @@ export default function GameResult({ title = "Round complete", score = 0, xp = 0
         <button
           type="button"
           onClick={onReplay}
-          className="sb-press w-full rounded-2xl bg-primary py-3 text-sm font-bold text-primary-foreground"
+          className="sb-press w-full rounded-2xl bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] py-3 text-sm font-bold text-primary-foreground"
         >
           Play again
         </button>

@@ -169,7 +169,7 @@ export default function StudentSignInCard({ onSessionChange }) {
 
         <button
           type="submit"
-          className="sb-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[12.5px] font-bold text-primary-foreground dark:bg-amber-400 dark:text-slate-950 dark:shadow-[0_0_18px_rgba(251,191,36,0.34)]"
+          className="sb-press inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] px-4 py-2 text-[12.5px] font-bold text-primary-foreground dark:bg-amber-400 dark:text-slate-950 dark:shadow-[0_0_18px_rgba(251,191,36,0.34)]"
         >
           <LogIn className="h-3.5 w-3.5" />
           {session ? "Update Student Sign In" : "Sign In as Student"}

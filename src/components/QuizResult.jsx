@@ -2,6 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { Flame, Sparkles } from "lucide-react";
 import Kubo from "@/components/Kubo";
 
+function shuffleList(items = []) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+
 export default function QuizResult({ percent = 0, correct = 0, total = 0, xp = 0, streak = 0, onRetry, backTo = "/", backLabel = "Done" }) {
   const passed = percent >= 60;
   return (
@@ -36,7 +46,7 @@ export default function QuizResult({ percent = 0, correct = 0, total = 0, xp = 0
           <button
             type="button"
             onClick={onRetry}
-            className="sb-press w-full rounded-2xl bg-primary py-3 text-sm font-bold text-primary-foreground"
+            className="sb-press w-full rounded-2xl bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] py-3 text-sm font-bold text-primary-foreground"
           >
             Try again
           </button>

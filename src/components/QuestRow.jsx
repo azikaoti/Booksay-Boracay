@@ -15,7 +15,7 @@ export default function QuestRow({ quest }) {
         <span
           className={cn(
             "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold",
-            quest.done ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground",
+            quest.done ? "bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] text-primary-foreground" : "bg-[#fff5f9] text-[#7c1d4c] border border-[#9d174d]/20",
           )}
         >
           {quest.done ? <Check className="h-3 w-3" /> : null}+{quest.xp_reward} XP
@@ -23,7 +23,7 @@ export default function QuestRow({ quest }) {
       </div>
       <div className="mt-2 flex items-center gap-2">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] transition-all" style={{ width: `${pct}%` }} />
         </div>
         <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
           {Math.min(quest.progress || 0, quest.target)}/{quest.target}

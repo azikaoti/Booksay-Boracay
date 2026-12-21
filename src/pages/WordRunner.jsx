@@ -73,25 +73,30 @@ function step(state) {
 
 function LocalGameResult({ title, score, xp, onReplay }) {
   return (
-    <div className="rounded-[28px] border border-border bg-card p-6 text-center shadow-sm">
-      <Trophy className="mx-auto h-9 w-9 text-primary" />
-      <h2 className="mt-2 text-lg font-bold">{title}</h2>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Score: <span className="font-bold text-foreground">{score} pts</span> ·{" "}
-        <span className="font-bold text-primary">+{xp} XP</span>
+    <div className="rounded-[28px] border border-pink-200/90 bg-white/95 p-6 text-center shadow-[0_12px_28px_-14px_rgba(190,24,93,0.4)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-500 dark:border-amber-300/30 dark:bg-[#071633] dark:text-amber-300">
+        <Trophy className="h-7 w-7" />
+      </div>
+      <h2 className="mt-3 text-lg font-extrabold text-[#3b0720] dark:text-slate-100">
+        {title}
+      </h2>
+      <p className="mt-1 text-xs font-medium text-[#831843] dark:text-slate-300/80">
+        Score:{" "}
+        <span className="font-extrabold text-[#3b0720] dark:text-slate-100">{score} pts</span> ·{" "}
+        <span className="font-extrabold text-[#db1468] dark:text-amber-300">+{xp} XP</span>
       </p>
       <button
         type="button"
         onClick={onReplay}
-        className="sb-press mt-5 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-primary py-3 text-[13px] font-bold text-primary-foreground"
+        className="sb-press mt-5 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] py-3 text-[13px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none"
       >
         <RotateCcw className="h-4 w-4" /> Play again
       </button>
       <Link
-        to="/"
-        className="mt-2 block rounded-2xl border border-border py-2.5 text-[12px] font-bold"
+        to="/games"
+        className="sb-press mt-2.5 block rounded-2xl border border-pink-200 bg-[#fff4f8] py-2.5 text-[12px] font-bold text-[#831843] hover:bg-pink-100/70 dark:border-slate-700 dark:bg-[#071633] dark:text-sky-200 dark:hover:bg-slate-800"
       >
-        Back to home
+        Back to games
       </Link>
     </div>
   );
@@ -129,9 +134,12 @@ export default function WordRunner() {
 
   if (result) {
     return (
-      <div className="pb-8">
-        <PageHeader title="Word Runner" subtitle="Sprint over" back="/" emoji="🏃" />
-        <div className="px-5 pt-4">
+      <div
+        data-page="word-runner"
+        className="min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+      >
+        <PageHeader title="Word Runner" subtitle="Sprint over" back="/games" emoji="🏃" />
+        <div className="px-4 pt-4">
           <LocalGameResult
             title={`${result.got} word${result.got === 1 ? "" : "s"} grabbed`}
             score={result.score}
@@ -148,39 +156,54 @@ export default function WordRunner() {
   }
 
   return (
-    <div className="pb-8">
-      <PageHeader title="Word Runner" subtitle="Grab the matching word" back="/" emoji="🏃" />
+    <div
+      data-page="word-runner"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
+      <PageHeader title="Word Runner" subtitle="Grab the matching word" back="/games" emoji="🏃" />
 
-      <div className="px-5 pt-4">
-        <div className="rounded-[22px] border border-border bg-card p-3">
-          <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+      <div className="px-4 pt-4">
+        <div className="rounded-[22px] border border-pink-200/90 bg-white/95 p-3.5 shadow-[0_8px_20px_-14px_rgba(190,24,93,0.35)] dark:border-slate-800 dark:bg-[#0c1d42] dark:shadow-none">
+          <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-[#9e1254] dark:text-sky-300/80">
             Run into
           </p>
-          <p className="mt-0.5 text-[13px] font-semibold leading-snug">{state.target.definition}</p>
-          <div className="mt-1.5 flex items-center justify-between text-[10.5px] font-bold">
+          <p className="mt-0.5 text-[13.5px] font-extrabold leading-snug text-[#3b0720] dark:text-slate-100">
+            {state.target.definition}
+          </p>
+          <div className="mt-2 flex items-center justify-between text-[10.5px] font-bold">
             <span className="flex items-center gap-1">
               {[0, 1, 2].map((i) => (
                 <Heart
                   key={i}
-                  className={cn("h-3.5 w-3.5", i < state.lives ? "fill-current text-coral" : "text-muted")}
+                  className={cn(
+                    "h-3.5 w-3.5",
+                    i < state.lives
+                      ? "fill-current text-[#db1468] dark:text-amber-300"
+                      : "text-pink-200 dark:text-slate-700",
+                  )}
                 />
               ))}
             </span>
-            <span className="tabular-nums text-muted-foreground">{state.score} pts</span>
+            <span className="tabular-nums text-[#831843] dark:text-sky-200">
+              {state.score} pts
+            </span>
           </div>
         </div>
 
-        <div className="relative mt-3 h-[300px] overflow-hidden rounded-[24px] border border-border bg-gradient-to-b from-secondary/40 to-background">
+        <div className="relative mt-3 h-[300px] overflow-hidden rounded-[24px] border border-pink-200/90 bg-gradient-to-b from-[#ffe4ef]/80 via-[#fff4f8] to-white dark:border-slate-800 dark:from-[#0c1d42] dark:to-[#071633]">
           <div className="absolute inset-x-0 top-0 flex h-full">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="flex-1 border-r border-dashed border-border/60 last:border-0" />
+              <div
+                key={i}
+                className="flex-1 border-r border-dashed border-pink-200/90 last:border-0 dark:border-slate-800"
+              />
             ))}
           </div>
 
           {state.items.map((item) => (
             <span
               key={item.id}
-              className="absolute rounded-xl border border-border bg-card px-2 py-1 text-[10.5px] font-bold shadow-sm"
+              className="absolute rounded-xl border border-pink-200 bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#3b0720] shadow-sm dark:border-slate-700 dark:bg-[#0c2454] dark:text-slate-100"
               style={{ left: LANE_X[item.lane], top: item.y, transform: "translateX(-50%)" }}
             >
               {item.word}
@@ -191,7 +214,7 @@ export default function WordRunner() {
             className="absolute bottom-3 transition-all duration-150"
             style={{ left: LANE_X[state.lane], transform: "translateX(-50%)" }}
           >
-            <div className="grid h-11 w-11 place-items-center rounded-full bg-card shadow-lg shadow-primary/30 ring-1 ring-primary/30">
+            <div className="grid h-11 w-11 place-items-center rounded-full border border-pink-200 bg-white shadow-md ring-1 ring-[#db1468]/25 dark:border-sky-400/35 dark:bg-[#0c2454] dark:ring-sky-400/30">
               <Kubo size={30} bob={false} />
             </div>
           </div>
@@ -200,11 +223,15 @@ export default function WordRunner() {
             <button
               type="button"
               onClick={() => setPhase("play")}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 backdrop-blur-sm"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#fff4f8]/90 backdrop-blur-xs dark:bg-[#050e24]/88"
             >
-              <span className="text-[13px] font-bold">Tap to start running</span>
-              <span className="text-[10.5px] text-muted-foreground">Use the lane buttons or arrow keys</span>
-              <span className="mt-1 rounded-full bg-primary px-4 py-2 text-[11px] font-bold text-primary-foreground">
+              <span className="text-[13.5px] font-extrabold text-[#3b0720] dark:text-slate-100">
+                Tap to start running
+              </span>
+              <span className="text-[10.5px] font-semibold text-[#831843] dark:text-slate-300/80">
+                Use the lane buttons or arrow keys
+              </span>
+              <span className="mt-1 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#c91463] to-[#8e1254] px-4 py-2 text-[11px] font-extrabold text-white shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] dark:border-sky-400/40 dark:bg-none dark:bg-sky-500 dark:text-[#050e24] dark:shadow-none">
                 Go
               </span>
             </button>
@@ -218,10 +245,10 @@ export default function WordRunner() {
               type="button"
               onClick={() => setState((s) => ({ ...s, lane: i }))}
               className={cn(
-                "sb-press rounded-2xl border py-2.5 text-[11px] font-bold",
+                "sb-press rounded-2xl border py-2.5 text-[11px] font-extrabold transition-all",
                 state.lane === i
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground",
+                  ? "border-[#db1468] bg-[#ffe4ef] text-[#c91463] shadow-xs dark:border-sky-400 dark:bg-[#0c2454] dark:text-amber-300"
+                  : "border-pink-200/90 bg-white/95 text-[#831843] hover:bg-pink-50 dark:border-slate-800 dark:bg-[#0c1d42] dark:text-sky-200/80 dark:hover:bg-slate-800",
               )}
             >
               Lane {i + 1}

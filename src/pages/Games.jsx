@@ -18,42 +18,36 @@ const GAMES = [
     key: "Definition Dash",
     icon: Zap,
     desc: "10 seconds a word. Pick the right meaning.",
-    tint: "from-primary/15 to-accent/10",
   },
   {
     to: "/games/endless",
     key: "Endless Words",
     icon: InfinityIcon,
     desc: "Three lives, 10 seconds a word. How far can you go?",
-    tint: "from-sea/20 to-foam/20",
   },
   {
     to: "/games/runner",
     key: "Word Runner",
     icon: Footprints,
     desc: "Sprint through lanes and grab the word that matches.",
-    tint: "from-sand/25 to-sun/20",
   },
   {
     to: "/games/reading",
     key: "Reading Relay",
     icon: BookOpen,
     desc: "Read a passage, then answer at speed.",
-    tint: "from-coral/20 to-primary/10",
   },
   {
     to: "/games/wordle",
     key: "Wordle",
     icon: Grid3x3,
     desc: "Six guesses. Five letters. One word.",
-    tint: "from-foam/30 to-sea/15",
   },
   {
     to: "/games/race",
     key: "Word Race",
     icon: Flag,
     desc: "Type the line fast and beat your best time.",
-    tint: "from-sun/25 to-coral/15",
   },
 ];
 
@@ -65,7 +59,7 @@ export default function Games() {
   const [best] = useState(INITIAL_BEST_SCORES);
 
   return (
-    <div className="pb-8">
+    <div className="min-h-full bg-[#fff0f6] pb-8 text-[#470623] dark:bg-[#050f29] dark:text-sky-50">
       <PageHeader title="Games" subtitle="Literacy, but make it a game" back="/" />
 
       <div className="px-5 pt-5">
@@ -74,28 +68,26 @@ export default function Games() {
             <Link
               key={game.to}
               to={game.to}
-              className="sb-press flex items-center gap-3 rounded-[24px] border border-border bg-card p-3.5 shadow-sm"
+              className="sb-card sb-press flex items-center gap-3 rounded-[22px] border border-amber-300/65 bg-gradient-to-r from-[#c91463] via-[#9e1254] to-[#6e0b43] p-3.5 text-white shadow-[0_8px_18px_-12px_rgba(201,20,99,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50"
             >
-              <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${game.tint} text-foreground`}
-              >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-amber-200/65 bg-gradient-to-br from-[#780836] to-[#4b0522] text-amber-300 dark:border-sky-400/25 dark:bg-[#0c2661] dark:bg-none dark:text-amber-300">
                 <game.icon className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-bold">{game.key}</p>
-                <p className="text-[11px] leading-snug text-muted-foreground">{game.desc}</p>
+                <p className="text-[13.5px] font-bold leading-tight text-white dark:text-sky-50">{game.key}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-pink-100/90 dark:text-sky-200/75">{game.desc}</p>
                 {best[game.key] ? (
-                  <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-primary">
+                  <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-amber-200 dark:text-amber-300">
                     <Trophy className="h-3 w-3" /> best {best[game.key]}
                   </p>
                 ) : null}
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-amber-200 dark:text-sky-200/75" />
             </Link>
           ))}
         </div>
 
-        <p className="mt-5 rounded-2xl bg-secondary/60 p-3 text-[11px] leading-relaxed text-secondary-foreground">
+        <p className="mt-5 rounded-[20px] border border-pink-300/80 bg-white/85 p-3 text-[11px] leading-relaxed text-[#7c1d4c] dark:border-sky-400/20 dark:bg-[#081a45] dark:text-sky-200/80">
           Every round earns XP for your streak and your quests. Nothing to buy, ever.
         </p>
       </div>

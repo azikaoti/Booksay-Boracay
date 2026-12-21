@@ -2,6 +2,16 @@ import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+function shuffleList(items = []) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+
 export default function QuizRunner({ questions = [], perQuestionSeconds = 0, onFinish }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -50,7 +60,7 @@ export default function QuizRunner({ questions = [], perQuestionSeconds = 0, onF
     <div className="sb-rise">
       <div className="flex items-center gap-2">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] transition-all duration-300" style={{ width: `${progress}%` }} />
         </div>
         <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
           {index + 1}/{questions.length}
@@ -59,7 +69,7 @@ export default function QuizRunner({ questions = [], perQuestionSeconds = 0, onF
           <span
             className={cn(
               "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-              left <= 5 ? "bg-destructive/10 text-destructive" : "bg-secondary text-secondary-foreground",
+              left <= 5 ? "bg-destructive/10 text-destructive" : "bg-[#fff5f9] text-[#7c1d4c] border border-[#9d174d]/20",
             )}
           >
             {Math.max(0, left)}s
@@ -108,7 +118,7 @@ export default function QuizRunner({ questions = [], perQuestionSeconds = 0, onF
         type="button"
         onClick={advance}
         disabled={!revealed}
-        className="sb-press mt-4 w-full rounded-2xl bg-primary py-3 text-sm font-bold text-primary-foreground shadow-sm shadow-primary/30 disabled:opacity-40"
+        className="sb-press mt-4 w-full rounded-2xl bg-gradient-to-r from-[#c91463] to-[#8e1254] text-white border border-amber-300/60 shadow-[0_6px_14px_-8px_rgba(201,20,99,0.75)] py-3 text-sm font-bold text-primary-foreground shadow-sm shadow-primary/30 disabled:opacity-40"
       >
         {index + 1 >= questions.length ? "See results" : "Next question"}
       </button>

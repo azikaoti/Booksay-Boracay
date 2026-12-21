@@ -1,384 +1,706 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  CalendarDays,
+  Award,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Flame,
-  GraduationCap,
-  Hourglass,
-  Layers,
-  Mountain,
-  Pencil,
-  Sparkles,
-  Star,
-  Target,
+  Grid,
+  History,
+  Moon,
+  RotateCcw,
+  Settings,
+  Sun,
+  Upload,
+  X,
 } from "lucide-react";
-import PageHeader from "@/components/PageHeader";
-import StudentSignInCard from "@/components/StudentSignInCard";
 import Glyph from "@/components/Glyph";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { loadDecks, subscribeDecks } from "@/data/decksStore";
-import {
-  loadPlayerState,
-  subscribePlayerState,
-  updateProfileInfo,
-  simulateNextDayStreak,
-} from "@/data/progressStore";
-import { cn } from "@/lib/utils";
-import PageBubbles from "@/components/PageBubbles";
-import MinimalStarDots from "@/components/MinimalStarDots";
-import AppBubblesOverlay from "@/components/AppBubblesOverlay";
+import { loadPlayerState, subscribePlayerState } from "@/data/progressStore";
 
-function compressPhotoFile(file, maxSize = 256) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Failed to read image"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image"));
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = maxSize;
-        canvas.height = maxSize;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(String(reader.result || ""));
-          return;
-        }
-        const side = Math.min(img.width, img.height);
-        const sx = Math.max(0, (img.width - side) / 2);
-        const sy = Math.max(0, (img.height - side) / 2);
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.src = String(reader.result || "");
-    };
-    reader.readAsDataURL(file);
-  });
-}
+const AVATARS = ["wave", "sun", "palm", "shell", "star", "flame"];
 
-const AVATARS = ["🌴", "🌊", "⛵", "☀️", "🐚", "🌺", "🐢", "🐠", "🦀", "🥥", "🌅", "🏝️"];
-
-const prettyDate = (value) => {
-  if (!value) return "Recently";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-};
-
-const BADGES = [
-  { key: "spark", label: "First Flame", icon: Flame, current: (p) => p.streak || 0, target: 1, test: (p) => (p.streak || 0) >= 1 },
-  { key: "week", label: "Week Warrior", icon: CalendarDays, current: (p) => p.best_streak || 0, target: 7, test: (p) => (p.best_streak || 0) >= 7 },
-  { key: "month", label: "Unstoppable", icon: Mountain, current: (p) => p.best_streak || 0, target: 30, test: (p) => (p.best_streak || 0) >= 30 },
-  { key: "quiz", label: "Quiz Whiz", icon: Target, current: (p) => p.quizzes_taken || 0, target: 10, test: (p) => (p.quizzes_taken || 0) >= 10 },
-  { key: "cards", label: "Card Shark", icon: Layers, current: (p) => p.cards_mastered || 0, target: 25, test: (p) => (p.cards_mastered || 0) >= 25 },
-  { key: "xp", label: "Rising Star", icon: Star, current: (p) => p.xp || 0, target: 500, test: (p) => (p.xp || 0) >= 500 },
-  { key: "scholar", label: "Scholar", icon: GraduationCap, current: (p) => p.xp || 0, target: 2000, test: (p) => (p.xp || 0) >= 2000 },
-];
-
-function countMasteredCards() {
-  return loadDecks().reduce((total, deck) => total + (Number(deck.mastered_count) || 0), 0);
+function AvatarBadge({
+  avatar,
+  photoUrl,
+  className = "h-12 w-12",
+  imgClassName = "pfp-full-img block h-full w-full rounded-full object-cover",
+}) {
+  if (photoUrl) {
+    return (
+      <img
+        src={photoUrl}
+        alt="Profile photo"
+        className={imgClassName}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+          borderRadius: "9999px",
+        }}
+      />
+    );
+  }
+  return <Glyph value={avatar || "palm"} className={className} />;
 }
 
 export default function Profile() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [playerState, setPlayerState] = useState(() => loadPlayerState());
-  const [masteredCards, setMasteredCards] = useState(() => countMasteredCards());
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState(playerState.profile.display_name);
-  const [avatar, setAvatar] = useState(playerState.profile.avatar);
-  const [title, setTitle] = useState(playerState.profile.title);
-  const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState("milestones");
+  const [viewMode, setViewMode] = useState(() =>
+    pathname === "/settings" ? "settings" : "profile",
+  );
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const profile = playerState.profile || {};
+  const [nameInput, setNameInput] = useState(profile.display_name || "Boracay Learner");
+  const [handleInput, setHandleInput] = useState(
+    profile.handle ||
+      (profile.display_name
+        ? `@${profile.display_name.toLowerCase().replace(/[^a-z0-9]/g, "") || "island"}`
+        : "@boracay"),
+  );
+  const [emailInput, setEmailInput] = useState(profile.email || "");
+  const [avatarInput, setAvatarInput] = useState(profile.avatar || "palm");
+  const [photoInput, setPhotoInput] = useState(profile.photo_url || "");
+  const [photoError, setPhotoError] = useState("");
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.classList.contains("dark")
+      : false,
+  );
 
   useEffect(() => {
     setPlayerState(loadPlayerState());
-    setMasteredCards(countMasteredCards());
-    const unsubPlayer = subscribePlayerState(setPlayerState);
-    const unsubDecks = subscribeDecks(() => setMasteredCards(countMasteredCards()));
-    return () => {
-      unsubPlayer();
-      unsubDecks();
-    };
+    return subscribePlayerState(setPlayerState);
   }, []);
 
-  const profile = {
-    ...playerState.profile,
-    cards_mastered: Math.max(playerState.profile.cards_mastered || 0, masteredCards),
-    quizzes_taken: Math.max(playerState.profile.quizzes_taken || 0, (playerState.attempts || []).length),
-  };
-  const attempts = playerState.attempts || [];
+  useEffect(() => {
+    if (pathname === "/settings") {
+      setViewMode("settings");
+    }
+  }, [pathname]);
 
   useEffect(() => {
-    setName(profile.display_name || "");
-    setAvatar(profile.avatar || "🌴");
-    setTitle(profile.title || "");
-  }, [profile.display_name, profile.avatar, profile.title]);
+    setNameInput(profile.display_name || "Boracay Learner");
+    setHandleInput(
+      profile.handle ||
+        (profile.display_name
+          ? `@${profile.display_name.toLowerCase().replace(/[^a-z0-9]/g, "") || "island"}`
+          : "@boracay"),
+    );
+    setEmailInput(profile.email || "");
+    setAvatarInput(profile.avatar || "palm");
+    setPhotoInput(profile.photo_url || "");
+  }, [profile.display_name, profile.handle, profile.email, profile.avatar, profile.photo_url]);
 
-  const save = async () => {
-    setSaving(true);
-    try {
-      await new Promise((r) => setTimeout(r, 150));
-      const updated = updateProfileInfo({
-        display_name: name.trim() || profile.display_name,
-        avatar,
-        title: title.trim() || profile.title,
-      });
-      setPlayerState(updated);
-      setOpen(false);
-      toast.success("Profile updated");
-    } catch {
-      toast.error("Could not save your profile.");
-    } finally {
-      setSaving(false);
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError("");
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Pumili ng image file (JPG, PNG, WEBP).");
+      return;
     }
+    if (file.size > 2 * 1024 * 1024) {
+      setPhotoError("Max 2MB ang image para hindi bumagal ang local storage.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setPhotoInput(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const persistProfile = (e) => {
+    e.preventDefault();
+    const cleanName = nameInput.trim() || "Boracay Learner";
+    const rawHandle = handleInput.trim().replace(/^@+/, "");
+    const cleanHandle = `@${rawHandle || "boracay"}`;
+    try {
+      const raw = window.localStorage.getItem("sb-player-state");
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.profile = {
+        ...(parsed.profile || {}),
+        display_name: cleanName,
+        handle: cleanHandle,
+        email: emailInput.trim(),
+        avatar: avatarInput,
+        photo_url: photoInput || "",
+      };
+      window.localStorage.setItem("sb-player-state", JSON.stringify(parsed));
+      window.dispatchEvent(new Event("storage"));
+      setPlayerState(loadPlayerState());
+    } catch (_) {}
+    setViewMode("profile");
+  };
+
+  const toggleDark = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      window.localStorage.setItem("sb-theme", next ? "dark" : "light");
+    } catch (_) {}
+  };
+
+  const resetProgress = () => {
+    try {
+      window.localStorage.removeItem("sb-player-state");
+      window.dispatchEvent(new Event("storage"));
+      setPlayerState(loadPlayerState());
+    } catch (_) {}
+    setConfirmReset(false);
+    setViewMode("profile");
   };
 
   const xp = profile.xp || 0;
   const level = Math.floor(xp / 100) + 1;
   const levelPct = xp % 100;
+  const streak = profile.streak || 0;
+  const cardsCount = profile.cards_reviewed ?? 0;
+  const focusMins = profile.focus_minutes ?? 0;
+  const attempts = playerState.attempts || [];
 
-  const stats = [
-    { icon: Flame, label: "Streak", value: `${profile.streak || 0}d` },
-    { icon: Sparkles, label: "XP", value: xp },
-    { icon: Target, label: "Accuracy", value: `${profile.accuracy || 0}%` },
-    { icon: Hourglass, label: "Focus", value: `${profile.focus_minutes || 0}m` },
+  const milestones = [
+    { id: "flame", title: "First Flame", cur: Math.min(1, streak), goal: 1, done: streak >= 1 },
+    { id: "week", title: "7-Day Run", cur: Math.min(7, streak), goal: 7, done: streak >= 7 },
+    { id: "month", title: "30-Day Run", cur: Math.min(30, streak), goal: 30, done: streak >= 30 },
+    { id: "quizzes", title: "10 Quizzes", cur: Math.min(10, attempts.length), goal: 10, done: attempts.length >= 10 },
+    { id: "cards", title: "25 Cards", cur: Math.min(25, cardsCount), goal: 25, done: cardsCount >= 25 },
+    { id: "xp500", title: "500 XP", cur: Math.min(500, xp), goal: 500, done: xp >= 500 },
   ];
 
-  return (
-    <div className="sb-rise min-h-full bg-[#fff0f6] pb-8 dark:bg-[#050f29]">
-      <MinimalStarDots />
-      <PageBubbles />
-      <AppBubblesOverlay />
-      <PageHeader
-        title="Profile"
-        subtitle="Your progress so far"
-        back="/"
-        action={
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+  const handleLabel =
+    profile.handle ||
+    `@${(profile.display_name || "boracay").toLowerCase().replace(/[^a-z0-9]/g, "") || "boracay"}`;
+
+  const hasPhoto = Boolean(profile.photo_url);
+  const hasEditPhoto = Boolean(photoInput);
+
+  if (viewMode === "settings") {
+    return (
+      <div
+        data-page="profile"
+        className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+      >
+        <header className="sb-page-header sticky top-0 z-20 flex items-center justify-between border-b border-pink-300/70 bg-[#9e1254] px-4 py-3 text-white dark:border-slate-800 dark:bg-[#091633]">
+          <button
+            type="button"
+            onClick={() => setViewMode("profile")}
+            className="sb-press inline-flex items-center gap-1.5 text-xs font-bold text-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span>Settings</span>
+          </button>
+          <span className="text-[11px] font-semibold text-pink-100/85 dark:text-slate-300">
+            {handleLabel}
+          </span>
+        </header>
+
+        <div className="mt-4 px-4 space-y-5">
+          <div>
+            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#9e1254] dark:text-sky-300/80">
+              Account
+            </p>
+            <div className="mt-2 overflow-hidden rounded-2xl border border-pink-200 bg-white/95 divide-y divide-pink-100 dark:border-slate-800 dark:bg-[#0c1d42] dark:divide-slate-800/80">
               <button
                 type="button"
-                aria-label="Edit profile"
-                className="sb-press grid h-9 w-9 place-items-center rounded-full border border-pink-300 bg-[#ffd4e5] text-[#c2185b] dark:border-amber-300/30 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:text-amber-300"
+                onClick={() => setViewMode("edit")}
+                className="flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-pink-50/70 dark:hover:bg-slate-800/40"
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <div>
+                  <p className="text-xs font-bold text-[#3b0720] dark:text-slate-100">
+                    Edit Profile
+                  </p>
+                  <p className="text-[11px] text-[#831843] dark:text-slate-400">
+                    Name, @handle, email, photo &amp; avatar
+                  </p>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#db1468] dark:text-sky-300" />
               </button>
-            </DialogTrigger>
-            <DialogContent className="max-w-[340px] rounded-[24px] border-pink-300 bg-[#fff5f9] dark:border-sky-400/25 dark:bg-[#07163a]">
-              <DialogHeader>
-                <DialogTitle className="text-left text-base">Edit profile</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-2.5">
-                <div>
-                  <Label className="text-[11px]">Display name</Label>
-                  <Input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="mt-1 h-9 rounded-xl border-pink-300 bg-white dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50"
-                  />
-                </div>
-                <div>
-                  <Label className="text-[11px]">Title</Label>
-                  <Input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="mt-1 h-9 rounded-xl border-pink-300 bg-white dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50"
-                    placeholder="Curious Explorer"
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <Label className="text-[11px]">Avatar or photo</Label>
-                    <label className="sb-press cursor-pointer rounded-full border border-pink-300 bg-[#ffd4e5] px-2.5 py-1 text-[10px] font-bold text-[#c2185b] dark:border-amber-300/30 dark:bg-[#0c2661] dark:text-amber-300">
-                      Upload photo
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = "";
-                          if (!file) return;
-                          try {
-                            const dataUrl = await compressPhotoFile(file);
-                            setAvatar(dataUrl);
-                            toast.success("Photo selected — tap Save changes");
-                          } catch {
-                            toast.error("Could not load that image.");
-                          }
-                        }}
-                      />
-                    </label>
-                  </div>
-                  <div className="mt-1 grid grid-cols-6 gap-2">
-                    {AVATARS.map((a) => (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => setAvatar(a)}
-                        className={cn(
-                          "grid h-9 place-items-center rounded-xl border text-lg",
-                          avatar === a
-                            ? "border-[#c2185b] bg-[#ff1e7a] text-white dark:border-amber-300 dark:bg-amber-400 dark:text-slate-950"
-                            : "border-pink-300 bg-white text-foreground dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:text-sky-100",
-                        )}
-                      >
-                        <Glyph value={a} className="h-4 w-4" />
-                      </button>
-                    ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#9e1254] dark:text-sky-300/80">
+              Display &amp; Beach Vibe
+            </p>
+            <div className="mt-2 overflow-hidden rounded-2xl border border-pink-200 bg-white/95 divide-y divide-pink-100 dark:border-slate-800 dark:bg-[#0c1d42] dark:divide-slate-800/80">
+              <div className="flex items-center justify-between px-4 py-3.5">
+                <div className="flex items-center gap-2.5">
+                  {isDark ? (
+                    <Moon className="h-4 w-4 text-amber-300" />
+                  ) : (
+                    <Sun className="h-4 w-4 text-[#db1468]" />
+                  )}
+                  <div>
+                    <p className="text-xs font-bold text-[#3b0720] dark:text-slate-100">
+                      Night Mode
+                    </p>
+                    <p className="text-[11px] text-[#831843] dark:text-slate-400">
+                      {isDark ? "Midnight ocean active" : "Rose-magenta zine active"}
+                    </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={save}
-                  disabled={saving}
-                  className="sb-press w-full rounded-2xl border border-[#b0124d] bg-[#ff1e7a] py-2.5 text-[13px] font-bold text-white disabled:opacity-50 dark:border-amber-300 dark:bg-amber-400 dark:text-slate-950"
+                  role="switch"
+                  aria-checked={isDark}
+                  onClick={toggleDark}
+                  className={
+                    isDark
+                      ? "relative h-6 w-11 rounded-full bg-sky-400 transition-colors"
+                      : "relative h-6 w-11 rounded-full bg-[#db1468] transition-colors"
+                  }
                 >
-                  Save changes
+                  <span
+                    className={
+                      isDark
+                        ? "block h-5 w-5 translate-x-5 rounded-full bg-[#050e24] transition-transform"
+                        : "block h-5 w-5 translate-x-0.5 rounded-full bg-white transition-transform"
+                    }
+                  />
                 </button>
               </div>
-            </DialogContent>
-          </Dialog>
-        }
-      />
+            </div>
+          </div>
 
-      <div className="px-5 pt-5 sb-stagger">
-        <div className="mb-4">
-          <StudentSignInCard onSessionChange={() => setPlayerState(loadPlayerState())} />
+          <div>
+            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#9e1254] dark:text-sky-300/80">
+              Session &amp; Account
+            </p>
+            <div className="mt-2 overflow-hidden rounded-2xl border border-pink-200 bg-white/95 divide-y divide-pink-100 dark:border-slate-800 dark:bg-[#0c1d42] dark:divide-slate-800/80">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem("sb-active-account");
+                    window.location.reload();
+                  } catch (_) {}
+                }}
+                className="flex w-full items-center justify-between px-4 py-3.5 text-left text-xs font-bold text-[#3b0720] hover:bg-pink-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40"
+              >
+                <span>Switch Account / Sign Out</span>
+                <ChevronRight className="h-4 w-4 text-[#db1468] dark:text-sky-300" />
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#9e1254] dark:text-sky-300/80">
+              Data
+            </p>
+            <div className="mt-2 overflow-hidden rounded-2xl border border-pink-200 bg-white/95 dark:border-slate-800 dark:bg-[#0c1d42]">
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="flex w-full items-center justify-between px-4 py-3.5 text-left text-xs font-bold text-[#be123c] hover:bg-rose-50/60 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                >
+                  <span className="flex items-center gap-2">
+                    <RotateCcw className="h-4 w-4" />
+                    Reset Local Progress
+                  </span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <div className="flex items-center justify-between gap-2 px-4 py-3">
+                  <span className="text-xs font-semibold text-[#3b0720] dark:text-slate-100">
+                    Reset XP, streak &amp; history?
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#831843] dark:text-slate-300"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetProgress}
+                      className="rounded-lg bg-[#be123c] px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (viewMode === "edit") {
+    return (
+      <div
+        data-page="profile"
+        className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+      >
+        <header className="sb-page-header sticky top-0 z-20 flex items-center justify-between border-b border-pink-300/70 bg-[#9e1254] px-4 py-3 text-white dark:border-slate-800 dark:bg-[#091633]">
+          <button
+            type="button"
+            onClick={() => setViewMode("profile")}
+            className="sb-press inline-flex items-center gap-1 text-xs font-bold text-white"
+          >
+            <X className="h-4 w-4" />
+            <span>Cancel</span>
+          </button>
+          <h1 className="text-sm font-bold text-white">Edit Profile</h1>
+          <button
+            type="submit"
+            form="ig-tt-edit-form"
+            className="sb-press inline-flex items-center gap-1 text-xs font-extrabold text-amber-200"
+          >
+            <Check className="h-4 w-4" />
+            <span>Save</span>
+          </button>
+        </header>
+
+        <form id="ig-tt-edit-form" onSubmit={persistProfile} className="mt-6 px-4 space-y-5">
+          <div className="flex flex-col items-center">
+            <div
+              className={
+                hasEditPhoto
+                  ? "pfp-full-box relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-sky-400/50"
+                  : "relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-300 bg-[#db1468] text-white dark:border-sky-400/35 dark:bg-[#0f2454] dark:text-amber-300"
+              }
+            >
+              <AvatarBadge
+                avatar={avatarInput}
+                photoUrl={photoInput}
+                className="h-12 w-12"
+              />
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+              <label className="sb-press inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#db1468] px-4 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#be185d] dark:bg-sky-500 dark:text-[#050e24] dark:hover:bg-sky-400">
+                <Upload className="h-3.5 w-3.5" />
+                <span>Upload Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+              </label>
+
+              {photoInput ? (
+                <button
+                  type="button"
+                  onClick={() => setPhotoInput("")}
+                  className="rounded-full border border-pink-300 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#9e1254] dark:border-slate-700 dark:bg-[#0c1d42] dark:text-slate-200"
+                >
+                  Use Icon
+                </button>
+              ) : null}
+            </div>
+
+            {photoError ? (
+              <p className="mt-1.5 text-[11px] font-semibold text-[#be123c] dark:text-rose-300">
+                {photoError}
+              </p>
+            ) : null}
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+              {AVATARS.map((av) => {
+                const selected = !photoInput && avatarInput === av;
+                return (
+                  <button
+                    key={av}
+                    type="button"
+                    aria-label={av}
+                    onClick={() => {
+                      setPhotoInput("");
+                      setAvatarInput(av);
+                    }}
+                    className={
+                      selected
+                        ? "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#9e1254] bg-[#ffe4ef] text-[#9e1254] dark:border-amber-300 dark:bg-[#0f2454] dark:text-amber-300"
+                        : "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-200 bg-white text-[#831843] dark:border-slate-800 dark:bg-[#0c1d42] dark:text-slate-300"
+                    }
+                  >
+                    <Glyph value={av} className="h-4 w-4 shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-pink-200 bg-white/95 divide-y divide-pink-100 dark:border-slate-800 dark:bg-[#0c1d42] dark:divide-slate-800/80">
+            <label className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <span className="w-20 shrink-0 text-xs font-semibold text-[#9e1254] dark:text-sky-300/80">
+                Name
+              </span>
+              <input
+                type="text"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-right text-xs font-bold text-[#3b0720] outline-none dark:text-slate-100"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <span className="w-20 shrink-0 text-xs font-semibold text-[#9e1254] dark:text-sky-300/80">
+                Username
+              </span>
+              <input
+                type="text"
+                value={handleInput}
+                onChange={(e) => setHandleInput(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-right text-xs font-bold text-[#3b0720] outline-none dark:text-slate-100"
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-3 px-4 py-3.5">
+              <span className="w-20 shrink-0 text-xs font-semibold text-[#9e1254] dark:text-sky-300/80">
+                Email
+              </span>
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="Optional"
+                className="min-w-0 flex-1 bg-transparent text-right text-xs font-medium text-[#3b0720] outline-none dark:text-slate-100"
+              />
+            </label>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-page="profile"
+      className="sb-rise min-h-full bg-[#fff4f8] pb-10 text-[#3b0720] dark:bg-[#050e24] dark:text-slate-100"
+    >
+      <header className="sb-page-header sticky top-0 z-20 flex items-center justify-between border-b border-pink-300/70 bg-[#9e1254] px-4 py-3 text-white dark:border-slate-800 dark:bg-[#091633]">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            aria-label="Back to Home"
+            className="sb-press grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Link>
+          <span className="text-sm font-extrabold tracking-tight text-white">
+            {handleLabel}
+          </span>
         </div>
 
-        <div className="relative overflow-hidden rounded-[24px] border border-amber-300/75 bg-gradient-to-br from-[#d91468] via-[#a81154] to-[#6e0b43] p-5 text-center text-white shadow-[0_14px_30px_-14px_rgba(217,20,104,0.8),inset_0_1px_0_rgba(255,255,255,0.4)] dark:border-sky-400/22 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_12%,rgba(253,224,71,0.22),rgba(255,255,255,0.12)_45%,transparent_72%)] dark:bg-none"
-          />
-          <div className="relative z-10 mx-auto grid h-20 w-20 place-items-center rounded-[24px] border border-amber-200/75 bg-gradient-to-br from-[#780836] to-[#4b0522] text-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.35)] dark:border-sky-400/35 dark:bg-gradient-to-br dark:from-[#0f357a] dark:to-[#081d4a] dark:text-sky-200 dark:shadow-[0_0_16px_rgba(56,189,248,0.28)]">
-            <Glyph value={profile.avatar} className="h-9 w-9" />
+        <button
+          type="button"
+          onClick={() => setViewMode("settings")}
+          aria-label="Open Settings"
+          className="sb-press grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
+        >
+          <Settings className="h-4 w-4" />
+        </button>
+      </header>
+
+      <section className="px-5 pt-5">
+        <div className="flex items-center gap-5">
+          <div
+            className={
+              hasPhoto
+                ? "pfp-full-box h-20 w-20 shrink-0 overflow-hidden rounded-full"
+                : "grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-[#db1468] text-white dark:bg-[#0f2454] dark:text-amber-300"
+            }
+          >
+            <AvatarBadge avatar={profile.avatar} photoUrl={profile.photo_url} />
           </div>
-          <h2 className="relative z-10 mt-3 text-lg font-bold text-white dark:text-sky-50">{profile.display_name}</h2>
-          <p className="relative z-10 text-[11.5px] font-semibold text-amber-200 dark:text-amber-300">{profile.title}</p>
-          <p className="relative z-10 mt-1 text-[11px] text-pink-100/90 dark:text-sky-200/70">
-            Level {level} · {xp} XP total
+
+          <div className="grid flex-1 grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl border border-pink-200/90 bg-white/90 py-2 dark:border-slate-800 dark:bg-[#0c1d42]">
+              <p className="font-spongebob-island text-base leading-none text-[#9e1254] dark:text-amber-300">
+                {streak}d
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#831843] dark:text-slate-300">
+                Streak
+              </p>
+            </div>
+            <div className="rounded-xl border border-pink-200/90 bg-white/90 py-2 dark:border-slate-800 dark:bg-[#0c1d42]">
+              <p className="font-spongebob-island text-base leading-none text-[#9e1254] dark:text-amber-300">
+                {xp}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#831843] dark:text-slate-300">
+                XP
+              </p>
+            </div>
+            <div className="rounded-xl border border-pink-200/90 bg-white/90 py-2 dark:border-slate-800 dark:bg-[#0c1d42]">
+              <p className="font-spongebob-island text-base leading-none text-[#9e1254] dark:text-amber-300">
+                Lv.{level}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#831843] dark:text-slate-300">
+                Rank
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-3.5">
+          <h1 className="font-spongebob-island text-xl leading-tight text-[#3b0720] dark:text-slate-100">
+            {profile.display_name || "Boracay Learner"}
+          </h1>
+          <p className="mt-0.5 text-xs text-[#831843] dark:text-slate-300/80">
+            {cardsCount} cards · {focusMins}m focus · {levelPct}% to Lv.{level + 1}
           </p>
-          <div className="relative z-10 mt-3 h-2.5 overflow-hidden rounded-full border border-amber-200/60 bg-[#470521]/85 p-[1px] dark:border-sky-300/25 dark:bg-sky-950">
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-pink-200/80 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 shadow-[0_0_10px_rgba(253,224,71,0.7)] transition-all duration-300 dark:bg-amber-400 dark:shadow-none"
-              style={{ width: `${levelPct}%` }}
+              className="h-full rounded-full bg-[#db1468] dark:bg-sky-400"
+              style={{ width: `${Math.max(8, levelPct)}%` }}
             />
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="rounded-[18px] border border-amber-300/65 bg-gradient-to-br from-[#c91463] to-[#87104b] p-2.5 text-center text-white shadow-[0_8px_18px_-12px_rgba(201,20,99,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none"
-            >
-              <s.icon className="mx-auto h-3.5 w-3.5 text-amber-300 dark:text-amber-300" />
-              <p className="mt-1 truncate text-[12px] font-bold text-white dark:text-sky-50">{s.value}</p>
-              <p className="text-[8.5px] uppercase tracking-wide text-amber-100/85 dark:text-sky-200/70">{s.label}</p>
-            </div>
-          ))}
+        <div className="mt-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode("edit")}
+            className="sb-press flex-1 rounded-xl bg-[#db1468] py-2 text-xs font-bold text-white hover:bg-[#be185d] dark:bg-sky-500 dark:text-[#050e24] dark:hover:bg-sky-400"
+          >
+            Edit profile
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("settings")}
+            className="sb-press rounded-xl border border-[#db1468]/35 bg-white px-3.5 py-2 text-xs font-bold text-[#9e1254] hover:bg-pink-50 dark:border-slate-700 dark:bg-[#0c1d42] dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            Settings
+          </button>
         </div>
+      </section>
 
-        <h2 className="mt-6 text-[13px] font-bold">Badges</h2>
-        <div className="mt-2 grid grid-cols-4 gap-2 sb-stagger">
-          {BADGES.map((badge) => {
-            const cur = Math.min(badge.target, badge.current(profile));
-            const earned = badge.test(profile);
+      <div className="mt-5 grid grid-cols-2 border-y border-pink-200/90 bg-white/60 dark:border-slate-800 dark:bg-[#091633]/70">
+        <button
+          type="button"
+          onClick={() => setActiveTab("milestones")}
+          className={
+            activeTab === "milestones"
+              ? "flex items-center justify-center gap-1.5 border-b-2 border-[#db1468] py-2.5 text-xs font-extrabold text-[#9e1254] dark:border-sky-400 dark:text-sky-300"
+              : "flex items-center justify-center gap-1.5 border-b-2 border-transparent py-2.5 text-xs font-semibold text-[#831843]/70 dark:text-slate-400"
+          }
+        >
+          <Grid className="h-3.5 w-3.5" />
+          <span>Badges</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("activity")}
+          className={
+            activeTab === "activity"
+              ? "flex items-center justify-center gap-1.5 border-b-2 border-[#db1468] py-2.5 text-xs font-extrabold text-[#9e1254] dark:border-sky-400 dark:text-sky-300"
+              : "flex items-center justify-center gap-1.5 border-b-2 border-transparent py-2.5 text-xs font-semibold text-[#831843]/70 dark:text-slate-400"
+          }
+        >
+          <History className="h-3.5 w-3.5" />
+          <span>Activity</span>
+        </button>
+      </div>
+
+      {activeTab === "milestones" ? (
+        <div className="grid grid-cols-3 gap-2 px-4 pt-3.5">
+          {milestones.map((m) => {
+            const pct = Math.min(100, Math.round((m.cur / m.goal) * 100));
+            const doneGradient = isDark
+              ? "linear-gradient(135deg, #0c2d6b 0%, #09527a 55%, #0e7490 100%)"
+              : "linear-gradient(135deg, #db1468 0%, #9e1254 100%)";
+
             return (
               <div
-                key={badge.key}
-                className={cn(
-                  "rounded-[18px] border p-2 text-center transition-all",
-                  earned
-                    ? "border-amber-200/85 bg-gradient-to-br from-[#d91468] to-[#7c0b43] text-white shadow-[0_0_16px_-4px_rgba(251,191,36,0.55)] dark:border-amber-300/35 dark:bg-[#0c2661]"
-                    : "border-dashed border-pink-300/90 bg-gradient-to-br from-[#fff5f9] to-[#ffe4ef] text-[#7c1d4c] opacity-80 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50/60",
-                )}
+                key={m.id}
+                style={m.done ? { backgroundImage: doneGradient } : undefined}
+                className={
+                  m.done
+                    ? "flex flex-col items-center justify-center rounded-2xl border border-amber-200/50 px-2 py-3.5 text-center text-white dark:border-sky-300/45"
+                    : "flex flex-col items-center justify-center rounded-2xl border border-pink-200/90 bg-white px-2 py-3.5 text-center text-[#5c1636] dark:border-slate-800 dark:bg-[#0c1d42] dark:text-slate-100"
+                }
               >
-                <badge.icon
-                  className={cn(
-                    "mx-auto h-4 w-4",
-                    earned ? "text-amber-300" : "text-[#c2185b]/70 dark:text-sky-300/70",
-                  )}
-                />
-                <p className="mt-0.5 text-[8.5px] font-bold leading-tight">{badge.label}</p>
-                <p
-                  className={cn(
-                    "mt-0.5 text-[8px] font-semibold tabular-nums",
-                    earned ? "text-amber-200 dark:text-amber-300" : "text-[#8e2458]/75 dark:text-sky-200/70",
-                  )}
+                <div
+                  className={
+                    m.done
+                      ? "grid h-8 w-8 place-items-center rounded-full bg-white/20 text-amber-200 dark:bg-sky-950/70 dark:text-amber-300"
+                      : "grid h-8 w-8 place-items-center rounded-full bg-[#ffe4ef] text-[#db1468] dark:bg-slate-800 dark:text-sky-300"
+                  }
                 >
-                  {cur}/{badge.target}
-                </p>
+                  <Award className="h-4 w-4" />
+                </div>
+                <p className="mt-2 line-clamp-1 text-[11px] font-bold">{m.title}</p>
+                <span
+                  className={
+                    m.done
+                      ? "mt-0.5 text-[10px] font-semibold tabular-nums text-amber-100 dark:text-sky-200"
+                      : "mt-0.5 text-[10px] font-semibold tabular-nums text-[#9e1254] dark:text-slate-300"
+                  }
+                >
+                  {m.cur}/{m.goal}
+                </span>
+                <div
+                  className={
+                    m.done
+                      ? "mt-2 h-1.5 w-4/5 overflow-hidden rounded-full bg-white/25 dark:bg-slate-950/70"
+                      : "mt-2 h-1.5 w-4/5 overflow-hidden rounded-full bg-pink-100 dark:bg-slate-800"
+                  }
+                >
+                  <div
+                    className={
+                      m.done
+                        ? "h-full rounded-full bg-amber-200 dark:bg-amber-300"
+                        : "h-full rounded-full bg-[#db1468] dark:bg-sky-400"
+                    }
+                    style={{ width: `${Math.max(m.cur > 0 ? 18 : 6, pct)}%` }}
+                  />
+                </div>
               </div>
             );
           })}
         </div>
-
-        <div className="mt-6 flex items-center justify-between">
-          <h2 className="text-[13px] font-bold">Recent quizzes</h2>
-          <Link to="/practice" className="text-[11px] font-semibold text-[#c2185b] dark:text-amber-300">
-            Practice
-          </Link>
-        </div>
-        <div className="mt-2 space-y-1.5">
-          {attempts.map((a) => (
-            <div
-              key={a.id}
-              className="flex items-center gap-2.5 rounded-2xl border border-amber-300/65 bg-gradient-to-r from-[#c91463] via-[#9e1254] to-[#6d0d46] p-2.5 text-white shadow-[0_8px_18px_-12px_rgba(201,20,99,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-xl border border-amber-200/70 bg-gradient-to-br from-amber-300 to-yellow-200 text-[11px] font-extrabold text-[#470623] dark:border-amber-300/30 dark:bg-[#0c2661] dark:text-amber-300">
-                {a.percent}%
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12px] font-semibold text-white dark:text-sky-50">{a.quiz_title}</p>
-                <p className="text-[9.5px] text-pink-100/85 dark:text-sky-200/70">
-                  {a.correct}/{a.total} correct · {prettyDate(a.created_date)}
-                </p>
-              </div>
-              <span className="shrink-0 rounded-full border border-amber-200/50 bg-amber-300/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-200 dark:text-amber-300">
-                +{a.xp_earned}
-              </span>
-            </div>
-          ))}
+      ) : (
+        <div className="px-4 pt-3 divide-y divide-pink-200/70 dark:divide-slate-800">
           {attempts.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-pink-300 bg-white/70 p-3 text-center text-[11px] text-muted-foreground dark:border-sky-400/20 dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50/60">
-              No quizzes yet. Finish a lesson to start your record.
-            </p>
-          ) : null}
-        </div>
-
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {[
-            { label: "Cards mastered", value: profile.cards_mastered || 0 },
-            { label: "Focus minutes", value: profile.focus_minutes || 0 },
-            {
-              label: "Best streak",
-              value: `${profile.best_streak || 0}d`,
-              onClick: () => {
-                const next = simulateNextDayStreak();
-                setPlayerState(next);
-                toast.success(`Streak advanced to ${next.profile.streak}d`);
-              },
-            },
-          ].map((s) => (
-            <div
-              key={s.label}
-              onClick={s.onClick}
-              role={s.onClick ? "button" : undefined}
-              className={cn(
-                "rounded-[18px] border border-amber-300/65 bg-gradient-to-br from-[#b5145b] to-[#6e0b43] p-2.5 text-center text-white shadow-[0_8px_18px_-12px_rgba(181,20,91,0.75)] dark:border-sky-400/20 dark:bg-[#081a45] dark:bg-none dark:text-sky-50 dark:shadow-none",
-                s.onClick && "sb-press cursor-pointer",
-              )}
-            >
-              <p className="text-[13px] font-bold text-white dark:text-sky-50">{s.value}</p>
-              <p className="text-[8.5px] uppercase tracking-wide text-amber-100/85 dark:text-sky-200/70">{s.label}</p>
+            <div className="py-8 text-center">
+              <Flame className="mx-auto h-5 w-5 text-[#db1468] dark:text-amber-300" />
+              <p className="mt-2 text-xs font-semibold text-[#3b0720] dark:text-slate-100">
+                No activity yet
+              </p>
+              <Link
+                to="/practice"
+                className="mt-2 inline-block text-xs font-bold text-[#9e1254] underline dark:text-sky-300"
+              >
+                Try a quiz →
+              </Link>
             </div>
-          ))}
+          ) : (
+            attempts.slice(0, 6).map((a, idx) => (
+              <div key={idx} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-[#3b0720] dark:text-slate-100">
+                    {a.quiz_title}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[10px] text-[#831843] dark:text-slate-400">
+                    <Clock className="h-3 w-3" />
+                    <span>{a.percent}% accuracy</span>
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-extrabold tabular-nums text-[#9e1254] dark:text-amber-300">
+                  +{a.xp_earned} XP
+                </span>
+              </div>
+            ))
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
